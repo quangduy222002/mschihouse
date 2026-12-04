@@ -22,6 +22,9 @@ Live page: https://quangduy222002.github.io/mschihouse/
 | `src/app/places.js` | Rooms, floor names, spawn points |
 | `src/main.js` | Controls, HUD, mesh merging, post-processing, render loop |
 
+Open tasks: see `TODO.md`. To check a floor against its plan, run `node tools/topdown.js f2`. It writes
+`out/top-f2.png`: the plan lines in red over a top-down cut of the model.
+
 ## Editing
 
 ```bash

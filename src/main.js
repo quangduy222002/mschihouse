@@ -226,4 +226,6 @@ function loop(now) {
 updateMap();
 renderer.compile(scene, camera);
 go.disabled = false; go.textContent = 'Bắt đầu đi dạo';
+// ?debug exposes the renderer and scene to the checks in tools/ (top-down plan overlay)
+if (new URLSearchParams(location.search).has('debug')) window.__T = {THREE, renderer, scene};
 requestAnimationFrame(loop);
