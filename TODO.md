@@ -10,7 +10,7 @@ Toạ độ ghi bên dưới là toạ độ trong code (xem CLAUDE.md):
 
 ## Mikey cần làm
 
-- [ ] Bật GitHub Pages: vào Settings → Pages → Source, chọn **GitHub Actions** (workflow `.github/workflows/pages.yml`
+- [x] Bật GitHub Pages: vào Settings → Pages → Source, chọn **GitHub Actions** (workflow `.github/workflows/pages.yml`
   build và deploy mỗi lần push lên `main`). Sau khi bật, trang chạy ở https://quangduy222002.github.io/mschihouse/.
 
 ## Mặt tiền (`src/model/shell.js`)
