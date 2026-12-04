@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>House MsChi 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm architectural walkthrough, made to show a client
+   IDEA a viewer like an architect's presentation tool: the model fills the screen, the drawing sits in the corner
+   PICTURE the live 3D house full-bleed; the real floor plan as the walk-mode map
+   COLOUR sand plaster, warm ink, sage accent from the kitchen render, a red "you are here" marker
+   TYPE Be Vietnam Pro 700 for the name, 400-600 for controls
+   LAYOUT canvas full-bleed; map top-left (walk only); toolbar bottom-centre; on phones the toolbar spans the bottom and the joystick sits above it */
+:root{color-scheme:light dark;--bg:light-dark(#e9e1d6,#1c1916);--ink:light-dark(#2a2420,#f1e9df);--panel:light-dark(rgba(250,246,240,.9),rgba(34,30,27,.9));--line:light-dark(rgba(42,36,32,.16),rgba(241,233,223,.2));--acc:#667656;--acc2:light-dark(#4f5d40,#b3c299);--mark:#d0452f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.panel{background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+#map{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(400px,calc(100vw - 24px));padding:8px;transition:width .2s ease}
+#map.big{width:min(820px,calc(100vw - 24px))}
+#map[hidden]{display:none}
+.mh{display:flex;align-items:center;gap:8px;padding:0 2px 7px 4px;font-size:13px}
+.mh b{font-weight:700;white-space:nowrap}
+#room{opacity:.75;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw{position:relative;border-radius:8px;overflow:hidden;background:#fff;aspect-ratio:1100/359}
+.mw img{display:block;width:100%;height:100%;object-fit:fill}
+#me{position:absolute;width:0;height:0;transition:opacity .2s}
+#me::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px #fff;z-index:1}
+#me i{position:absolute;left:0;top:-15px;width:38px;height:30px;background:linear-gradient(90deg,rgba(208,69,47,.55),rgba(208,69,47,0));clip-path:polygon(0 50%,100% 0,100% 100%)}
+.ib{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);background:transparent;border-radius:9px;padding:0}
+.ib svg{width:16px;height:16px}
+#bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px;white-space:nowrap}
+.ttl{font-weight:700;font-size:14px;padding:0 6px 0 10px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:8px 16px;min-height:38px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#fl{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a8178' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center;border-radius:10px;padding:8px 32px 8px 12px;min-height:44px;font-size:16px;font-weight:500}
+#fl option{color:#2a2420;background:#fff}
+.qb{border:1px solid var(--line);background:transparent;border-radius:10px;min-height:44px;padding:0 12px;font-weight:600;font-size:14px}
+#bar .ib{width:44px;height:44px;font-weight:700;font-size:16px}
+#help{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,16,12,.3)}
+#help[hidden]{display:none}
+#help .card{max-width:470px;width:100%;padding:22px}
+#help h2{font-size:28px;line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+#help p{margin:0 0 14px;opacity:.85}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 18px;font-size:14px;align-items:center}
+.keys[hidden]{display:none}
+kbd{font:600 12px/1 "Be Vietnam Pro",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 6px;white-space:nowrap}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;min-height:48px;width:100%;font-size:16px}
+.btn:disabled{opacity:.6;cursor:progress}
+.note{font-size:12.5px;opacity:.7;margin-top:12px}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45);pointer-events:none;display:none}
+#joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);width:124px;height:124px;border-radius:50%;display:none;border:1px solid var(--line);background:var(--panel);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--acc);opacity:.92;pointer-events:none}
+#err{color:#b3261e;font-size:13px;margin-top:10px}
+@media (max-width:640px){#bar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none}.ttl{display:none}#fl{flex:1}.seg button{padding:8px 12px}#help h2{font-size:24px}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="map" class="panel"><div class="mh"><b id="mFloor">Trệt</b><span id="room"></span><button id="mBig" class="ib" aria-label="Phóng to bản đồ" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5l4.5-4.5"/></svg></button></div><div class="mw"><img id="mImg" alt="Mặt bằng của tầng đang đứng"><div id="me"><i></i></div></div></div>
+<div id="bar" class="panel"><span class="ttl">House MsChi</span><div class="seg" role="group" aria-label="Chế độ xem"><button id="mWalk" aria-pressed="true">Đi bộ</button><button id="mOrbit" aria-pressed="false">3D</button></div><select id="fl" aria-label="Chọn tầng"></select><button id="q" class="qb">Cao</button><button id="hlp" class="ib" aria-label="Hướng dẫn">?</button></div>
+<div id="cross"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="help"><div class="card panel">
+<h2>Đi dạo trong House MsChi</h2>
+<p>Mô hình dựng theo mặt bằng concept và bộ render ngoại thất, nội thất ngày 20/11/2026. Bạn bắt đầu ngay trước cổng lam gỗ. Bản đồ góc trái là bản vẽ của tầng bạn đang đứng.</p>
+<div class="keys" id="keysDesk"><span><kbd>W A S D</kbd></span><span>Di chuyển, giữ <kbd>Shift</kbd> để chạy</span><span><kbd>Chuột</kbd></span><span>Nhìn xung quanh (hoặc kéo chuột)</span><span><kbd>1</kbd> – <kbd>7</kbd></span><span>Nhảy tới cổng, từng tầng, sân thượng</span><span><kbd>M</kbd></span><span>Phóng to, thu nhỏ bản đồ</span><span><kbd>Esc</kbd></span><span>Tạm dừng, hiện lại chuột</span></div>
+<div class="keys" id="keysTouch" hidden><span>Joystick trái</span><span>Di chuyển</span><span>Vuốt màn hình</span><span>Nhìn xung quanh</span><span>Ô chọn tầng</span><span>Nhảy tới từng tầng</span><span>Chế độ 3D</span><span>Kéo để xoay, chụm hai ngón để zoom</span></div>
+<button class="btn" id="go" disabled>Đang tải mô hình 3D…</button>
+<div id="err"></div>
+<div class="note">Mô hình minh hoạ, kích thước gần đúng theo bản vẽ concept ngày 03/10/2026. Cầu thang lầu 3 lên lầu 4 dựng theo cả hai mặt bằng: vòng quay thứ hai đi phía trên phòng giặt.</div>
+</div></div>
+<script>addEventListener("error",e=>{const el=document.getElementById("err");if(el)el.textContent="Lỗi khi tải 3D: "+e.message})</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.164.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.164.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const $ = id => document.getElementById(id);
+const DEG = Math.PI / 180;
+// Floor levels from the permit section: ground, mezzanine, 2nd, 3rd, 4th, roof slab
+const LV = [0, 2.8, 5.4, 8.4, 11.4, 14.85];
+const SL = 0.15, TOP = 15.4;
+const touch = matchMedia('(pointer: coarse)').matches;
+const LITE = touch || (navigator.hardwareConcurrency || 8) <= 4;   // phones and weak machines start in "Nhanh" quality
+if (touch) { document.body.classList.add('touch'); $('keysDesk').hidden = true; $('keysTouch').hidden = false; }
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'high-performance'});
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xdfe7ea, 50, 140);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 300);
+camera.rotation.order = 'YXZ';
+scene.add(new THREE.HemisphereLight(0xfff7ec, 0xe6dccd, 0.95));
+const sun = new THREE.DirectionalLight(0xffeed6, 2.8);
+sun.position.set(36, 32, -12); sun.target.position.set(6, 5, 2.35);
+scene.add(sun, sun.target);
+sun.castShadow = true;
+{ const c = sun.shadow.camera; c.left = -17; c.right = 17; c.top = 17; c.bottom = -17; c.near = 1; c.far = 100; }
+sun.shadow.mapSize.set(LITE ? 1024 : 4096, LITE ? 1024 : 4096);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
+{ // gradient sky dome
+  const g = new THREE.SphereGeometry(200, 32, 16);
+  const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {top: {value: new THREE.Color(0x7fa9c9)}, mid: {value: new THREE.Color(0xc9dce6)}, bot: {value: new THREE.Color(0xeee6da)}},
+    vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top, mid, bot; varying vec3 vp; void main(){ float h = vp.y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bot, pow(-h, 0.5)); gl_FragColor = vec4(c, 1.0); }'});
+  const sky = new THREE.Mesh(g, m); sky.position.set(7, 0, 2); sky.renderOrder = -1; sky.userData.noAO = true; sky.frustumCulled = false; scene.add(sky);
+}
+
+// ---------- procedural textures ----------
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+function cv(w, h, draw, color = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const rep = (t, x, y = x) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(x, y); return c; };
+const texWood = cv(512, 512, (g, w, h) => {
+  const n = 6, ph = h / n;
+  for (let i = 0; i < n; i++) {
+    const y = i * ph; let x = -rnd() * 200;
+    while (x < w) {
+      const len = 160 + rnd() * 240, c = 205 + rnd() * 20;
+      g.fillStyle = `rgb(${c|0},${c*0.84|0},${c*0.67|0})`; g.fillRect(x, y, len, ph);
+      g.strokeStyle = 'rgba(110,75,40,.11)'; g.lineWidth = 1.2;
+      for (let k = 0; k < 8; k++) { const yy = y + rnd() * ph; g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + len * .3, yy + 3, x + len * .6, yy - 3, x + len, yy); g.stroke(); }
+      g.fillStyle = 'rgba(80,52,28,.35)'; g.fillRect(x, y, 2, ph); x += len;
+    }
+    g.fillStyle = 'rgba(80,52,28,.32)'; g.fillRect(0, y, w, 2);
+  }
+});
+texWood.repeat.set(0.5, 0.5);
+const grain = (base, dark) => cv(256, 256, (g, w, h) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, h); g.strokeStyle = dark; g.lineWidth = 1;
+  for (let i = 0; i < 60; i++) { const x = rnd() * w; g.globalAlpha = .08 + rnd() * .12; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, h * .3, x - 8, h * .6, x + 4, h); g.stroke(); }
+  g.globalAlpha = 1;
+});
+const texOak = grain('#cfab80', '#7a5634'), texWalnut = grain('#8e6a4b', '#3e2716');
+const noise = (base, spots, a, n = 3000, s = 3) => cv(256, 256, (g, w, h) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) { g.globalAlpha = a * rnd(); g.fillStyle = spots[i % spots.length]; g.beginPath(); g.arc(rnd() * w, rnd() * h, rnd() * s + .5, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+});
+const texPlaster = noise('#eadfd3', ['#ddd0c1', '#f3eadf', '#e2d5c6'], .14, 2500, 5);
+const texFabric = cv(128, 128, (g, w, h) => { g.fillStyle = '#ddd3c6'; g.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 2) { g.fillStyle = i % 4 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.06)'; g.fillRect(0, i, w, 1); g.fillRect(i, 0, 1, h); } });
+const texTerr = cv(512, 512, (g, w, h) => {
+  g.fillStyle = '#e3ded6'; g.fillRect(0, 0, w, h);
+  const cols = ['#bdb5a9', '#cfc5b6', '#a19a90', '#f1ece5', '#cdb79c'];
+  for (let i = 0; i < 2600; i++) { g.fillStyle = cols[i % 5]; g.beginPath(); g.arc(rnd() * w, rnd() * h, rnd() * 3 + .6, 0, 7); g.fill(); }
+});
+texTerr.repeat.set(0.4, 0.4);
+const tileTex = (cols, nx, ny, grout, lw = 3) => cv(256, 256, (g, w, h) => {
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { g.fillStyle = cols[(i + j) % cols.length]; g.fillRect(i * w / nx, j * h / ny, w / nx, h / ny); }
+  g.strokeStyle = grout; g.lineWidth = lw;
+  for (let i = 0; i <= nx; i++) { g.beginPath(); g.moveTo(i * w / nx, 0); g.lineTo(i * w / nx, h); g.stroke(); }
+  for (let j = 0; j <= ny; j++) { g.beginPath(); g.moveTo(0, j * h / ny); g.lineTo(w, j * h / ny); g.stroke(); }
+});
+const texTile = tileTex(['#efece7', '#ebe7e1'], 4, 4, '#cbc4bb'); texTile.repeat.set(0.83, 0.83);
+const texMosaic = tileTex(['#f2f0ec', '#f2f0ec', '#1f1f1f', '#f2f0ec'], 8, 8, '#d6d2cc', 2); texMosaic.repeat.set(1.6, 1.6);
+const texPinkT = tileTex(['#e9cfc7', '#e4c7be'], 4, 8, '#f3e7e2', 3); texPinkT.repeat.set(1.2, 1.2);
+const texSub = tileTex(['#f3f1ec', '#eeebe5'], 3, 9, '#d9d3cb', 3);
+const texPaver = tileTex(['#a8a29a', '#b1aba3', '#9f9991'], 6, 6, '#7f7a73', 4); texPaver.repeat.set(.5, .5);
+const texLat = cv(256, 512, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000';
+  const cx = 3, cy = 7, pw = w / cx, ph = h / cy;
+  for (let i = 0; i < cx; i++) for (let j = 0; j < cy; j++) {
+    const x = i * pw + pw * .17, y = j * ph + ph * .17, sw = pw * .66, sh = ph * .66;
+    g.beginPath(); if (g.roundRect) g.roundRect(x, y, sw, sh, 16); else g.rect(x, y, sw, sh); g.fill();
+  }
+}, false);
+const texWin = cv(256, 256, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    g.fillStyle = rnd() > .5 ? '#6f7d86' : '#8d9aa2'; g.fillRect(34 + i * 128, 30 + j * 128, 62, 64);
+    g.fillStyle = '#e9e6e0'; g.fillRect(62 + i * 128, 30 + j * 128, 4, 64);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(28 + i * 128, 94 + j * 128, 74, 6);
+    if (rnd() > .5) { g.fillStyle = '#3a3a3a'; for (let k = 0; k < 8; k++) g.fillRect(30 + i * 128 + k * 9, 100 + j * 128, 2, 14); }
+  }
+});
+const texArt = cv(256, 320, (g, w, h) => {
+  g.fillStyle = '#efe6da'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c98c6a'; g.beginPath(); g.arc(w * .62, h * .36, 48, 0, 7); g.fill();
+  g.fillStyle = '#9aa88a'; g.beginPath(); g.moveTo(0, h); g.quadraticCurveTo(w * .3, h * .45, w * .55, h * .8); g.quadraticCurveTo(w * .8, h * .55, w, h * .75); g.lineTo(w, h); g.fill();
+  g.fillStyle = '#d9c3a8'; g.fillRect(w * .18, h * .2, 54, 110);
+});
+
+// ---------- materials (palette taken from the renders) ----------
+const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .85}, o));
+const M = {
+  plaster: std(0xffffff, {map: rep(texPlaster, .35), roughness: .95}), shellP: std(0xffffff, {map: texPlaster, roughness: .95}),
+  wall: std(0xf2ede6, {roughness: .92}), ceil: std(0xf7f4ef), skirt: std(0xe9e2d8, {roughness: .6}),
+  wood: std(0xffffff, {map: texWood, roughness: .5}), terr: std(0xffffff, {map: texTerr, roughness: .35, metalness: .02}),
+  tile: std(0xffffff, {map: texTile, roughness: .25}), mosaic: std(0xffffff, {map: texMosaic, roughness: .25}), pinkT: std(0xffffff, {map: texPinkT, roughness: .3}),
+  sub: std(0xffffff, {map: texSub, roughness: .25}), deck: std(0xc29d76, {map: rep(texWood, .8), roughness: .75}),
+  oak: std(0xffffff, {map: texOak, roughness: .55}), walnut: std(0xffffff, {map: texWalnut, roughness: .5}), sage: std(0xa1ae8d, {roughness: .5}),
+  white: std(0xf4f0ea, {roughness: .4}), dark: std(0x3a3734, {roughness: .65}), pink: std(0xe8cfc7), door: std(0xf0ebe3, {roughness: .5}),
+  fabric: std(0xffffff, {map: texFabric, roughness: 1}), fabric2: std(0xb7a48f, {map: texFabric, roughness: 1}), linen: std(0xf6f1ea, {roughness: 1}), grey: std(0xb9b3ab, {roughness: 1}),
+  glass: new THREE.MeshStandardMaterial({color: 0xd6eaee, transparent: true, opacity: .18, roughness: .03, metalness: .2, depthWrite: false, side: THREE.DoubleSide}),
+  sheer: new THREE.MeshStandardMaterial({color: 0xfbf8f3, transparent: true, opacity: .62, roughness: 1, side: THREE.DoubleSide, depthWrite: false}),
+  mirror: std(0xd4dcdf, {metalness: .55, roughness: .1}),
+  black: std(0x262422, {metalness: .5, roughness: .45}), chrome: std(0xdadada, {metalness: .95, roughness: .15}), brass: std(0xc9a45a, {metalness: .85, roughness: .3}),
+  leaf: std(0x5f8442, {roughness: .7, side: THREE.DoubleSide}), leaf2: std(0x84a456, {roughness: .7, side: THREE.DoubleSide}),
+  flower: std(0xd7668f, {flatShading: true}), bark: std(0x7a6352), pot: std(0xd8c8b3), potT: std(0xc28e6c), soil: std(0x4f3d2f), cactus: std(0x6f8f55),
+  conc: std(0xbdb7af, {roughness: 1}), paver: std(0xffffff, {map: texPaver, roughness: 1}), screen: std(0x121212, {roughness: .15, metalness: .3}),
+  lamp: new THREE.MeshBasicMaterial({color: 0xfff4df}), led: new THREE.MeshBasicMaterial({color: 0xffe0b3}),
+  shade: std(0xf3e9da, {emissive: 0xffd9a0, emissiveIntensity: .55, roughness: 1}),
+  gate: std(0xbb9c7a, {alphaMap: texLat, alphaTest: .5, side: THREE.DoubleSide, roughness: .7}),
+  art: std(0xffffff, {map: texArt, roughness: .9}),
+  car: std(0x15161a, {metalness: .7, roughness: .25}), tint: std(0x22282d, {metalness: .4, roughness: .08}), red: std(0xa8322b, {roughness: .5})
+};
+M.glass.userData.noAO = M.sheer.userData.noAO = true;
+
+// ---------- scene groups + collision lists ----------
+const G = {};
+['G', 'M', 'F2', 'F3', 'F4', 'R', 'shell', 'ctx', 'gnd'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
+const walkable = [], solids = [], ptLights = [];
+let cur = G.shell, LY = 0, LH = 2.65;
+function add(m, {w = false, s = true, sh = true} = {}) {
+  cur.add(m); if (w) walkable.push(m); if (s) solids.push(m);
+  m.castShadow = sh; m.receiveShadow = true; return m;
+}
+function level(k, i) { cur = G[k]; LY = LV[i]; LH = LV[i + 1] - LV[i] - SL; }
+function box(x0, x1, y0, y1, z0, z1, mat, o) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return add(m, o);
+}
+const bx = (x0, x1, y0, y1, z0, z1, mat, o) => box(x0, x1, LY + y0, LY + y1, z0, z1, mat, o);
+// rounded box, coordinates relative to the current floor
+function rb(x0, x1, y0, y1, z0, z1, mat, r = .04, o) {
+  const W = Math.abs(x1 - x0), H = Math.abs(y1 - y0), D = Math.abs(z1 - z0);
+  const m = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 2, Math.min(r, W / 2.05, H / 2.05, D / 2.05)), mat);
+  m.position.set((x0 + x1) / 2, LY + (y0 + y1) / 2, (z0 + z1) / 2); return add(m, o);
+}
+function cyl(x, z, r, y0, h, mat, o, seg = 24, rTop) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop ?? r, r, h, seg), mat);
+  m.position.set(x, y0 + h / 2, z); return add(m, o);
+}
+function seg(x1, z1, x2, z2, y0, h, mat, t = .1, o = {}) {
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len + (o.ext || 0), h, t), mat);
+  m.position.set((x1 + x2) / 2, y0 + h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(dz, dx);
+  return add(m, o);
+}
+// wall on the current floor. gaps: [from, to, side] in metres along the wall; each gap gets a frame,
+// a lintel and an open door leaf (side 1 / -1 picks which face it swings to, 0 = no leaf)
+function w(x1, z1, x2, z2, gaps = [], mat = M.wall) {
+  const len = Math.hypot(x2 - x1, z2 - z1), ux = (x2 - x1) / len, uz = (z2 - z1) / len;
+  let a = 0; const parts = [];
+  for (const [g0, g1, side = 1, dm = M.door] of gaps) {
+    if (g0 > a) parts.push([a, g0]);
+    const ax = x1 + ux * g0, az = z1 + uz * g0, bx_ = x1 + ux * g1, bz = z1 + uz * g1;
+    lintel(ax, az, bx_, bz, mat);
+    const hd = Math.min(2.15, LH);
+    seg(ax, az, ax + ux * .05, az + uz * .05, LY, hd, M.skirt, .14, {s: false}); seg(bx_ - ux * .05, bz - uz * .05, bx_, bz, LY, hd, M.skirt, .14, {s: false});
+    if (LH > 2.2) seg(ax, az, bx_, bz, LY + 2.1, .06, M.skirt, .14, {s: false});
+    if (side) {
+      // open leaf at 90 degrees: rounded flush leaf, three hinges, black lever handles on both faces
+      const nx = -uz * side, nz = ux * side, dw = g1 - g0 - .1, hx = ax + ux * .07, hz = az + uz * .07;
+      const lf = seg(hx + nx * .06, hz + nz * .06, hx + nx * (dw + .06), hz + nz * (dw + .06), LY + .01, 2.07, dm, .04, {s: false});
+      lf.geometry.dispose(); lf.geometry = new RoundedBoxGeometry(dw, 2.07, .04, 2, .008);
+      for (const y of [.25, 1.05, 1.85]) cyl(hx + nx * .045, hz + nz * .045, .009, LY + y, .1, M.black, {s: false, sh: false}, 8);
+      const fx = hx + nx * (dw - .02), fz = hz + nz * (dw - .02);
+      for (const k of [-1, 1]) {
+        const rg = new THREE.CylinderGeometry(.025, .025, .012, 16); rg.rotateX(Math.PI / 2); rg.rotateY(Math.atan2(ux, uz));
+        const r = new THREE.Mesh(rg, M.black); r.position.set(fx + ux * .027 * k, LY + 1.02, fz + uz * .027 * k); add(r, {s: false, sh: false});
+        const px = fx + ux * .045 * k, pz = fz + uz * .045 * k;
+        seg(px - nx * .13, pz - nz * .13, px + nx * .01, pz + nz * .01, LY + 1.01, .02, M.black, .018, {s: false, sh: false});
+      }
+    }
+    a = g1;
+  }
+  if (a < len) parts.push([a, len]);
+  for (const [p0, p1] of parts) {
+    seg(x1 + ux * p0, z1 + uz * p0, x1 + ux * p1, z1 + uz * p1, LY, LH, mat, .1, {ext: .1});
+    if (mat === M.wall && p1 - p0 > .12) seg(x1 + ux * p0, z1 + uz * p0, x1 + ux * p1, z1 + uz * p1, LY, .09, M.skirt, .124, {s: false});
+  }
+}
+function lintel(x1, z1, x2, z2, mat = M.wall) { if (LH > 2.25) seg(x1, z1, x2, z2, LY + 2.15, LH - 2.15, mat, .1); }
+function arcW(cx, cz, r, a0, a1, mat = M.wall, y0 = LY, h = LH, t = .1, o = {}) {
+  const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) * r / .16));
+  for (let i = 0; i < n; i++) {
+    const A = a0 + (a1 - a0) * i / n, B = a0 + (a1 - a0) * (i + 1) / n;
+    seg(cx + r * Math.sin(A), cz + r * Math.cos(A), cx + r * Math.sin(B), cz + r * Math.cos(B), y0, h, mat, t, Object.assign({ext: .03}, o));
+  }
+}
+const glassW = (x1, z1, x2, z2, mull = 1.2) => {
+  seg(x1, z1, x2, z2, LY, LH, M.glass, .02, {sh: false});
+  seg(x1, z1, x2, z2, LY, .05, M.black, .06, {s: false}); seg(x1, z1, x2, z2, LY + LH - .05, .05, M.black, .06, {s: false});
+  const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(len / mull));
+  for (let i = 0; i <= n; i++) { const f = i / n, x = x1 + (x2 - x1) * f, z = z1 + (z2 - z1) * f; box(x - .025, x + .025, LY, LY + LH, z - .025, z + .025, M.black, {s: false}); }
+};
+function rail(x1, z1, x2, z2) {
+  seg(x1, z1, x2, z2, LY + .02, .96, M.glass, .02, {sh: false});
+  const m = seg(x1, z1, x2, z2, LY + .98, .05, M.oak, .06, {s: false}); m.geometry = new RoundedBoxGeometry(Math.hypot(x2 - x1, z2 - z1), .05, .06, 2, .02);
+  seg(x1, z1, x2, z2, LY, .025, M.black, .04, {s: false});
+}
+function railArc(cx, cz, r, a0, a1) { arcW(cx, cz, r, a0, a1, M.glass, LY + .02, .96, .02, {sh: false}); arcW(cx, cz, r, a0, a1, M.oak, LY + .98, .05, .06, {s: false}); }
+
+// horizontal outlines: points are [x, z]; the shape is drawn as (x, -z) and turned flat
+function poly(pts) { const s = new THREE.Shape(); pts.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); s.closePath(); return s; }
+const rectP = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const circP = (cx, cz, r, n = 36, a0 = 0, a1 = Math.PI * 2) => Array.from({length: n}, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.sin(a), cz + r * Math.cos(a)]; });
+function slab(y, outline, holes, floorMat, o = {}) {
+  const s = poly(outline);
+  for (const h of holes) { const p = new THREE.Path(); h.forEach(([x, z], i) => i ? p.lineTo(x, -z) : p.moveTo(x, -z)); p.closePath(); s.holes.push(p); }
+  const g = new THREE.ExtrudeGeometry(s, {depth: SL, bevelEnabled: false, curveSegments: 1}); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, o.under || M.ceil); m.position.y = y - SL; add(m, {w: true, s: false});
+  if (floorMat) { const fg = new THREE.ShapeGeometry(s); fg.rotateX(-Math.PI / 2); const f = new THREE.Mesh(fg, floorMat); f.position.y = y + .003; add(f, {w: true, s: false, sh: false}); }
+}
+function patch(x0, x1, z0, z1, mat, dy = .006) { const g = new THREE.ShapeGeometry(poly(rectP(x0, x1, z0, z1))); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + dy; add(m, {s: false, sh: false}); return m; }
+// wall tiles: a thin tiled skin in front of a wall, [x0,x1] x [z0,z1] footprint, height h
+function skin(x0, x1, z0, z1, h, mat, y0 = 0) { const m = bx(x0, x1, y0, y0 + h, z0, z1, mat, {s: false, sh: false}); const sx = Math.max(x1 - x0, z1 - z0); m.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? h : sx) / 1.2; }); return m; }
+// recessed downlights; a few become real point lights on capable devices
+function lamps(list, real = []) {
+  for (const [x, z] of list) {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(.07, 20), M.lamp); m.rotation.x = Math.PI / 2; m.position.set(x, LY + LH - .007, z); add(m, {s: false, sh: false});
+    const r = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 20), M.white); r.rotation.x = Math.PI / 2; r.position.set(x, LY + LH - .006, z); add(r, {s: false, sh: false});
+  }
+  if (!LITE) for (const [x, z, i = 3] of real) { const l = new THREE.PointLight(0xffd6a0, i, 7, 1.6); l.position.set(x, LY + LH - .35, z); cur.add(l); ptLights.push(l); }
+}
+// cove ceiling: dropped panel with a warm LED line around it, like the renders
+function cove(x0, x1, z0, z1, inset = .32) {
+  const y = LH - .16; bx(x0 + inset, x1 - inset, y, y + .07, z0 + inset, z1 - inset, M.ceil, {s: false});
+  for (const [a, b, c, d] of [[x0 + inset - .02, x1 - inset + .02, z0 + inset - .02, z0 + inset], [x0 + inset - .02, x1 - inset + .02, z1 - inset, z1 - inset + .02], [x0 + inset - .02, x0 + inset, z0 + inset, z1 - inset], [x1 - inset, x1 - inset + .02, z0 + inset, z1 - inset]])
+    bx(a, b, y + .07, y + .1, c, d, M.led, {s: false, sh: false});
+}
+
+// vertical openings in the back wall and front facade, drawn in (z, y); frames are added for glazed ones
+const tag = (p, d) => { p.userData = d; return p; };
+const hRect = (z0, z1, y0, y1) => { const p = new THREE.Shape(); p.moveTo(z0, y0); p.lineTo(z1, y0); p.lineTo(z1, y1); p.lineTo(z0, y1); p.closePath(); return tag(p, {t: 'r', z0, z1, y0, y1}); };
+const hArch = (z0, z1, y0, y1) => { const r = (z1 - z0) / 2, c = z0 + r, ys = y1 - r; const p = new THREE.Shape(); p.moveTo(z0, y0); p.lineTo(z1, y0); p.lineTo(z1, ys); p.absarc(c, ys, r, 0, Math.PI, false); p.lineTo(z0, y0); return tag(p, {t: 'a', z0, z1, y0, y1}); };
+const hCirc = (cz, cy, r) => { const p = new THREE.Shape(); p.absarc(cz, cy, r, 0, Math.PI * 2, false); return tag(p, {t: 'c', cz, cy, r}); };
+function facadeWall(outline, holes, xFace, t, mat, frameMat = M.black) {
+  for (const h of holes) outline.holes.push(h.p);
+  const g = new THREE.ExtrudeGeometry(outline, {depth: t, bevelEnabled: false, curveSegments: 32}); g.rotateY(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.x = xFace; add(m);
+  const xm = xFace - t / 2;
+  const flat = (shape, depth, mtl, o) => { const gg = new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled: false, curveSegments: 32}); gg.rotateY(-Math.PI / 2); const mm = new THREE.Mesh(gg, mtl); mm.position.x = xm + depth / 2; add(mm, o); };
+  for (const h of holes) {
+    if (h.glass) { const gg = new THREE.ShapeGeometry(h.glass === true ? h.p : h.glass, 32); gg.rotateY(-Math.PI / 2); const gm = new THREE.Mesh(gg, M.glass); gm.position.x = xm; add(gm, {sh: false}); }
+    if (h.ring) { const r = new THREE.Mesh(new THREE.TorusGeometry(h.ring[2], .055, 10, 64), M.oak); r.rotation.y = Math.PI / 2; r.position.set(xm, h.ring[1], h.ring[0]); add(r, {s: false}); }
+    const d = (h.glass === true ? h.p : h.glass)?.userData; if (!d) continue;
+    const fw = .05, o = {s: false};
+    if (d.t === 'r') {
+      const fr = hRect(d.z0, d.z1, d.y0, d.y1); fr.holes.push(hRect(d.z0 + fw, d.z1 - fw, d.y0 + fw, d.y1 - fw)); flat(fr, .07, frameMat, o);
+      if (d.z1 - d.z0 > 1.2) box(xm - .03, xm + .03, d.y0, d.y1, (d.z0 + d.z1) / 2 - .02, (d.z0 + d.z1) / 2 + .02, frameMat, o);
+    } else if (d.t === 'a') {
+      const fr = hArch(d.z0, d.z1, d.y0, d.y1); fr.holes.push(hArch(d.z0 + fw, d.z1 - fw, d.y0 + fw, d.y1 - fw)); flat(fr, .07, frameMat, o);
+      const r = (d.z1 - d.z0) / 2, ys = d.y1 - r, c = (d.z0 + d.z1) / 2;
+      box(xm - .03, xm + .03, ys - .02, ys + .02, d.z0, d.z1, frameMat, o);
+      box(xm - .03, xm + .03, d.y0, d.y1, c - .02, c + .02, frameMat, o);
+      if (r > .6) for (const a of [-50, 50]) { const mm = new THREE.Mesh(new THREE.BoxGeometry(.06, r, .04), frameMat); mm.position.set(xm, ys + Math.cos(a * DEG) * r / 2, c + Math.sin(a * DEG) * r / 2); mm.rotation.x = a * DEG; add(mm, o); }
+    } else if (d.t === 'c') box(xm - .03, xm + .03, d.cy - .02, d.cy + .02, d.cz - d.r, d.cz + d.r, M.oak, o);
+  }
+}
+
+// stairs: treads placed along a centre path of lines and arcs (arc points: x = cx + r sin a, z = cz + r cos a);
+// rails: 'l' / 'r' adds a glass balustrade with an oak handrail along that edge
+// a strip between two polylines of [x, y, z] points (walls that follow a stair, soffits); uv in metres / 1.2
+function ribbon(A, B, mat, o = {}, uScale = 1.2) {
+  const pos = [], uv = [], idx = []; let u = 0;
+  for (let i = 0; i < A.length; i++) {
+    if (i) u += Math.hypot(A[i][0] - A[i - 1][0], A[i][2] - A[i - 1][2]);
+    pos.push(...A[i], ...B[i]); uv.push(u / uScale, A[i][1] / 1.2, u / uScale, B[i][1] / 1.2);
+    if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return add(new THREE.Mesh(g, mat), o);
+}
+// Stairs along a path of straight ({a, b}) and arc ({c, r, a0, a1}) segments, the path being the stair's centre line.
+// A segment may carry n, its own tread count (two big winders in a turn, normal treads on a straight); otherwise the
+// treads are spread evenly. rails: sides ('l' = index 0 of edge(), 'r') that get a balustrade.
+// so.solid is the upper-floor style of the renders: oak-clad steps, a smooth plaster soffit underneath, thick plaster
+// balustrades with a rounded top that roll down to the floor at the foot of the flight (so.foot metres past the first
+// riser). so.wall: sides against a wall, closed by a plaster stringer; so.slat: a side with the oak slat wainscot.
+function stair(segs, wid, base, rise, n, rails = '', so = {}) {
+  const lens = segs.map(s => s.c ? s.r * Math.abs(s.a1 - s.a0) : Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]));
+  const L = lens.reduce((a, b) => a + b, 0), D0 = [0], N0 = [0], cnt = segs.every(s => s.n) ? segs.map(s => s.n) : null;
+  lens.forEach(l => D0.push(D0[D0.length - 1] + l)); if (cnt) cnt.forEach(c => N0.push(N0[N0.length - 1] + c));
+  const dAt = i => { if (!cnt) return i * L / n; let k = 0; while (k < segs.length - 1 && i > N0[k + 1]) k++; return D0[k] + lens[k] * (i - N0[k]) / cnt[k]; };
+  const iAt = d => { if (!cnt) return d / L * n; let k = 0; while (k < segs.length - 1 && d > D0[k + 1]) k++; return N0[k] + cnt[k] * (d - D0[k]) / lens[k]; };
+  const at = d => {
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (d <= lens[i] + 1e-6 || i === segs.length - 1) {
+        let f = d / lens[i]; if (i || s.c || d > 0) f = Math.min(1, Math.max(0, f)); // a straight first flight runs on backwards
+        if (s.c) { const a = s.a0 + (s.a1 - s.a0) * f, sg = Math.sign(s.a1 - s.a0); return {p: [s.c[0] + s.r * Math.sin(a), s.c[1] + s.r * Math.cos(a)], t: [sg * Math.cos(a), -sg * Math.sin(a)]}; }
+        const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1];
+        return {p: [s.a[0] + dx * f, s.a[1] + dz * f], t: [dx / lens[i], dz / lens[i]]};
+      }
+      d -= lens[i];
+    }
+  };
+  const edge = (d, k = 1) => { const {p, t} = at(d); const nx = -t[1], nz = t[0]; return [[p[0] + nx * wid / 2 * k, p[1] + nz * wid / 2 * k], [p[0] - nx * wid / 2 * k, p[1] - nz * wid / 2 * k]]; };
+  const samples = (d0, d1, step = .06) => { const N = Math.max(1, Math.ceil((d1 - d0) / step)); return Array.from({length: N + 1}, (_, i) => d0 + (d1 - d0) * i / N); };
+  if (!so.solid) {
+    for (let i = 0; i < n; i++) {
+      const [a, b] = edge(dAt(i)), [c, e] = edge(dAt(i + 1));
+      const top = base + (i + 1) * rise, dep = so.thin ? .055 : rise + .09;
+      const g = new THREE.ExtrudeGeometry(poly([a, b, e, c]), {depth: dep, bevelEnabled: false}); g.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(g, so.mat || [M.oak, M.white]); m.position.y = top - dep; add(m, {w: true, s: false});
+    }
+    for (const side of rails) {
+      const k = side === 'l' ? 0 : 1, N = Math.ceil(L / .08) + 1, pos = [], idx = [], pts = [];
+      for (let i = 0; i < N; i++) {
+        const d = Math.min(L, i * L / (N - 1)), q = edge(d, .97)[k], y = base + rise + (n - 1) * rise * d / L;
+        pos.push(q[0], y - (so.rm && !(side === 'r' && so.rmR === M.glass) ? so.drop ?? .3 : 0), q[1], q[0], y + .9, q[1]); pts.push(new THREE.Vector3(q[0], y + .93, q[1]));
+        if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2));
+      const rm = side === 'r' && so.rmR ? so.rmR : so.rm;
+      if (rm && rm !== M.glass) { add(new THREE.Mesh(g, rm)); }
+      else add(new THREE.Mesh(g, M.glass), {sh: false});
+      if (!so.rm || so.cap || rm === M.glass) add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N * 2, so.cap ? .035 : .025, 8), M.oak), {s: false});
+    }
+    return;
+  }
+  // ---- solid style ----
+  // each step: an oak tread slab with a 2.5 cm nosing over a recessed oak riser block; outlines follow arcs, so winders
+  // keep their curved edges
+  const outl = (d0, d1) => { const ds = samples(d0, d1, .12), out = []; ds.forEach(d => out.push(edge(d)[0])); ds.slice().reverse().forEach(d => out.push(edge(d)[1])); return poly(out); };
+  for (let i = 0; i < n; i++) {
+    const top = base + (i + 1) * rise, d0 = dAt(i), d1 = dAt(i + 1);
+    for (const [sh, y0, y1, w] of [[outl(d0 + .025, d1), top - rise - .03, top - .04, false], [outl(d0, d1), top - .04, top, true]]) {
+      const g = new THREE.ExtrudeGeometry(sh, {depth: y1 - y0, bevelEnabled: false, curveSegments: 1}); g.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(g, M.oak); m.position.y = y0; add(m, {w, s: false});
+    }
+  }
+  if (so.arrive > base + n * rise) { const [a, b] = edge(L); ribbon([[a[0], base + n * rise - .05, a[1]], [b[0], base + n * rise - .05, b[1]]], [[a[0], so.arrive, a[1]], [b[0], so.arrive, b[1]]], M.oakD, {s: false}); }
+  const nose = d => base + rise * (Math.min(n, iAt(Math.max(0, d))) + 1);         // line through the nosings
+  const soff = d => Math.max(base - .1, base + rise * (iAt(Math.max(0, d)) - 1) - .04); // smooth soffit just under the blocks
+  const all = samples(0, L);
+  ribbon(all.map(d => { const [p] = edge(d, 1.0); return [p[0], soff(d), p[1]]; }), all.map(d => { const [, p] = edge(d, 1.0); return [p[0], soff(d), p[1]]; }), M.wallD, {s: false});
+  const T = .1, kOut = 1 + 2 * T / wid, foot = so.foot ?? .25, segs0Straight = !segs[0].c;
+  for (const side of 'lr') {
+    const k = side === 'l' ? 0 : 1;
+    if (rails.includes(side)) {
+      // thick plaster balustrade: inner face, outer face, underside, rounded top; at the foot it rolls down to the floor
+      const f0 = segs0Straight ? -foot : 0, ds = samples(f0, L, .05), roll = .55;
+      const yTop = d => {
+        const h = nose(d) + .9;
+        if (d >= f0 + roll) return h;
+        const u = (d - f0) / roll, H = nose(f0 + roll) + .9 - base; return base + H * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u)));
+      };
+      const yBot = d => d <= 0 ? base : soff(d);
+      const pin = ds.map(d => edge(d, 1)[k]), pout = ds.map(d => edge(d, kOut)[k]);
+      const top = ds.map(yTop), bot = ds.map(yBot);
+      ribbon(pin.map((p, i) => [p[0], bot[i], p[1]]), pin.map((p, i) => [p[0], top[i], p[1]]), M.wallD);
+      ribbon(pout.map((p, i) => [p[0], bot[i], p[1]]), pout.map((p, i) => [p[0], top[i], p[1]]), M.wallD);
+      ribbon(pin.map((p, i) => [p[0], bot[i], p[1]]), pout.map((p, i) => [p[0], bot[i], p[1]]), M.wallD, {s: false});
+      const pts = ds.map((d, i) => new THREE.Vector3((pin[i][0] + pout[i][0]) / 2, top[i], (pin[i][1] + pout[i][1]) / 2));
+      add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), ds.length * 2, T / 2, 10), M.wall), {s: false});
+      const e0 = pin[pin.length - 1], e1 = pout[pout.length - 1]; // closing face at the top end
+      ribbon([[e0[0], bot[bot.length - 1], e0[1]], [e1[0], bot[bot.length - 1], e1[1]]], [[e0[0], top[top.length - 1], e0[1]], [e1[0], top[top.length - 1], e1[1]]], M.wallD, {s: false});
+    } else if ((so.wall || '').includes(side)) {
+      const p = all.map(d => edge(d, 1.0)[k]);
+      ribbon(p.map((q, i) => [q[0], soff(all[i]), q[1]]), p.map((q, i) => [q[0], nose(all[i]) + .04, q[1]]), M.wallD, {s: false});
+    }
+    if ((so.slat || '').includes(side)) {
+      // oak slat wainscot on the wall beside the flight, following the pitch
+      const p = all.map(d => edge(d, 1 + .03 / wid)[k]);
+      ribbon(p.map((q, i) => [q[0], nose(all[i]) - rise + .01, q[1]]), p.map((q, i) => [q[0], nose(all[i]) + .95, q[1]]), M.fluteD, {s: false}, .96);
+    }
+  }
+}
+
+// ---------- furniture ----------
+const DIR = {'+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1]};
+// orient helper: local box (a along the facing axis, b across) around point (x, z)
+function obox(x, z, f, a0, a1, b0, b1, y0, y1, mat, r = 0, o) {
+  const [dx, dz] = DIR[f]; let X0, X1, Z0, Z1;
+  if (dx) { X0 = x + dx * a0; X1 = x + dx * a1; Z0 = z + b0; Z1 = z + b1; } else { Z0 = z + dz * a0; Z1 = z + dz * a1; X0 = x + b0; X1 = x + b1; }
+  return r ? rb(Math.min(X0, X1), Math.max(X0, X1), y0, y1, Math.min(Z0, Z1), Math.max(Z0, Z1), mat, r, o) : bx(Math.min(X0, X1), Math.max(X0, X1), y0, y1, Math.min(Z0, Z1), Math.max(Z0, Z1), mat, o);
+}
+function bed(x0, x1, z0, z1, head, acc = M.fabric2) {
+  const X = head[1] === 'x', sg = head[0] === '-' ? -1 : 1;
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = X ? x1 - x0 : z1 - z0, Wd = X ? z1 - z0 : x1 - x0;
+  const hx = X ? (sg < 0 ? x0 : x1) : cx, hz = X ? cz : (sg < 0 ? z0 : z1), f = (sg < 0 ? '+' : '-') + head[1];
+  obox(hx, hz, f, 0, L, -Wd / 2, Wd / 2, .06, .32, M.oak, .03);
+  obox(hx, hz, f, .03, L - .02, -Wd / 2 + .03, Wd / 2 - .03, .32, .56, M.linen, .08);
+  obox(hx, hz, f, L * .45, L + .02, -Wd / 2 - .02, Wd / 2 + .02, .5, .6, acc, .05, {s: false});
+  obox(hx, hz, f, L * .82, L + .03, -Wd / 2 - .03, Wd / 2 + .03, .58, .62, M.linen, .02, {s: false});
+  obox(hx, hz, f, -.1, 0, -Wd / 2 - .06, Wd / 2 + .06, 0, 1.15, acc, .05);
+  for (const k of [-.25, .25]) obox(hx, hz, f, .08, .42, Wd * k - .3, Wd * k + .3, .56, .74, M.white, .07, {s: false});
+  obox(hx, hz, f, .1, .38, -.22, .22, .58, .78, acc, .06, {s: false});
+  for (const k of [-1, 1]) { const nx = X ? hx + (sg < 0 ? .25 : -.25) : hx + k * (Wd / 2 + .3), nz = X ? hz + k * (Wd / 2 + .3) : hz + (sg < 0 ? .25 : -.25);
+    rb(nx - .22, nx + .22, 0, .5, nz - .2, nz + .2, M.oak, .03); lampT(nx, nz, .5); }
+}
+function lampT(x, z, y) { cyl(x, z, .06, LY + y, .03, M.brass, {s: false}, 16); cyl(x, z, .012, LY + y, .28, M.brass, {s: false}, 8); cyl(x, z, .12, LY + y + .2, .16, M.shade, {s: false, sh: false}, 20, .09); }
+function toilet(x, z, f) {
+  const [dx, dz] = DIR[f];
+  const g = new THREE.CylinderGeometry(.2, .15, .4, 24); g.scale(dx ? 1.25 : 1, 1, dx ? 1 : 1.25);
+  const m = new THREE.Mesh(g, M.white); m.position.set(x + dx * .03, LY + .2, z + dz * .03); add(m);
+  obox(x, z, f, -.06, .3, -.19, .19, .4, .45, M.white, .02, {s: false});
+  obox(x, z, f, -.38, -.18, -.22, .22, .1, .82, M.white, .03);
+  cyl(x - dx * .28, z - dz * .28, .018, LY + .82, .015, M.chrome, {s: false}, 10);
+}
+function vanity(x0, x1, z0, z1, mat = M.walnut, wallSide = null) {
+  rb(x0, x1, .3, .8, z0, z1, mat, .02); rb(x0 - .01, x1 + .01, .8, .83, z0 - .01, z1 + .01, M.white, .01);
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(.19, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.white); bowl.rotation.x = Math.PI; bowl.scale.set(1, .6, 1); bowl.position.set(cx, LY + .95, cz); add(bowl, {s: false});
+  if (wallSide) { const [dx, dz] = DIR[wallSide], wx = dx ? (dx > 0 ? x1 : x0) : cx, wz = dz ? (dz > 0 ? z1 : z0) : cz;
+    cyl(wx - dx * .05, wz - dz * .05, .012, LY + .83, .22, M.chrome, {s: false}, 8);
+    const mr = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .02, 40), M.mirror); mr.scale.set(1, 1, 1.35); mr.rotation.set(Math.PI / 2, 0, dx ? Math.PI / 2 : 0);
+    if (dx) { mr.rotation.set(0, 0, Math.PI / 2); mr.scale.set(1.35, 1, 1); }
+    mr.position.set(wx - dx * .015, LY + 1.55, wz - dz * .015); add(mr, {s: false});
+    const fr = new THREE.Mesh(new THREE.TorusGeometry(.33, .018, 8, 48), M.oak); fr.scale.set(1, 1.35, 1); fr.rotation.y = dx ? Math.PI / 2 : 0; fr.position.copy(mr.position); add(fr, {s: false}); }
+}
+function shower(x, z) { cyl(x, z, .13, LY + 2.08, .015, M.chrome, {s: false}, 24); cyl(x, z, .012, LY + 2.09, LH - 2.09, M.chrome, {s: false}, 8); }
+function chair(x, z, f, mat = M.oak) {
+  const [dx, dz] = DIR[f];
+  for (const [a, b] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) cyl(x + a, z + b, .018, LY, .45, M.oak, {s: false}, 8);
+  rb(x - .22, x + .22, .43, .49, z - .22, z + .22, mat, .025);
+  obox(x, z, f, -.24, -.19, -.21, .21, .49, .88, mat, .02);
+}
+function desk(x0, x1, z0, z1, mat = M.oak) {
+  rb(x0, x1, .72, .76, z0, z1, mat, .01);
+  for (const [x, z] of [[x0 + .05, z0 + .05], [x1 - .05, z0 + .05], [x0 + .05, z1 - .05], [x1 - .05, z1 - .05]]) bx(x - .02, x + .02, 0, .72, z - .02, z + .02, M.black);
+}
+function monitor(x, z, f) { obox(x, z, f, 0, .03, -.3, .3, .95, 1.3, M.screen, 0, {s: false}); obox(x, z, f, .03, .06, -.03, .03, .76, .95, M.chrome, 0, {s: false}); obox(x, z, f, -.12, .14, -.09, .09, .76, .77, M.chrome, 0, {s: false}); }
+function wardrobe(x0, x1, z0, z1, h, mat, face, hy = 1.0, hl = .35) {
+  rb(x0, x1, 0, h, z0, z1, mat, .015);
+  const [dx, dz] = DIR[face], along = dx ? z1 - z0 : x1 - x0, n = Math.max(1, Math.round(along / .5));
+  for (let i = 1; i < n; i++) { const p = (dx ? z0 : x0) + along * i / n;
+    dx ? bx(dx > 0 ? x1 : x0 - .004, dx > 0 ? x1 + .004 : x0, .05, h - .05, p - .003, p + .003, M.grey, {s: false}) : bx(p - .003, p + .003, .05, h - .05, dz > 0 ? z1 : z0 - .004, dz > 0 ? z1 + .004 : z0, M.grey, {s: false});
+    if (i % 2) dx ? bx(dx > 0 ? x1 : x0 - .03, dx > 0 ? x1 + .03 : x0, hy, hy + hl, p - .06, p - .045, M.brass, {s: false}) : bx(p - .06, p - .045, hy, hy + hl, dz > 0 ? z1 : z0 - .03, dz > 0 ? z1 + .03 : z0, M.brass, {s: false}); }
+}
+function sofa(x0, x1, z0, z1, back, mat = M.fabric) {
+  // back: side the backrest sits on ('-z' etc.)
+  const [dx, dz] = DIR[back], X = !!dx;
+  rb(x0, x1, .08, .4, z0, z1, mat, .06);
+  if (X) { const bx0 = dx < 0 ? x0 : x1 - .22; rb(bx0, bx0 + .22, .4, .82, z0, z1, mat, .08);
+    const n = Math.max(2, Math.round((z1 - z0) / .8)); for (let i = 0; i < n; i++) { const a = z0 + (z1 - z0) * i / n + .03, b = z0 + (z1 - z0) * (i + 1) / n - .03; rb(dx < 0 ? x0 + .22 : x0 + .02, dx < 0 ? x1 - .02 : x1 - .22, .38, .52, a, b, mat, .07, {s: false}); } }
+  else { const bz0 = dz < 0 ? z0 : z1 - .22; rb(x0, x1, .4, .82, bz0, bz0 + .22, mat, .08);
+    const n = Math.max(2, Math.round((x1 - x0) / .8)); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n + .03, b = x0 + (x1 - x0) * (i + 1) / n - .03; rb(a, b, .38, .52, dz < 0 ? z0 + .22 : z0 + .02, dz < 0 ? z1 - .02 : z1 - .22, mat, .07, {s: false}); } }
+}
+function curtain(x, z0, z1, y0, h, axis = 'z') {
+  const len = Math.abs(z1 - z0), g = new THREE.PlaneGeometry(len, h, Math.ceil(len * 22), 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 26) * .035);
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, M.sheer);
+  if (axis === 'z') { m.rotation.y = Math.PI / 2; m.position.set(x, LY + y0 + h / 2, (z0 + z1) / 2); } else { m.position.set((z0 + z1) / 2, LY + y0 + h / 2, x); }
+  add(m, {s: false, sh: false});
+}
+function art(x, z, y, wd, ht, f) { obox(x, z, f, 0, .035, -wd / 2, wd / 2, y, y + ht, M.oak, 0, {s: false}); obox(x, z, f, .035, .04, -wd / 2 + .04, wd / 2 - .04, y + .04, y + ht - .04, M.art, 0, {s: false}); }
+function books(x0, x1, y, z0, z1) {
+  const cols = [0x8c6f5a, 0xb9a58c, 0x6d7a68, 0xd8cbb8, 0x9a5b4b, 0x55606a];
+  for (let x = x0; x < x1 - .03;) { const t = .025 + rnd() * .03, h = .18 + rnd() * .1; bx(x, x + t, y, y + h, z0, z0 + (z1 - z0) * (.75 + rnd() * .25), std(cols[(rnd() * 6) | 0]), {s: false, sh: false}); x += t + .004; if (rnd() < .12) x += .12; }
+}
+const leafG = new THREE.SphereGeometry(1, 8, 5); leafG.scale(.07, .02, .2); leafG.translate(0, 0, .2);
+function plant(x, z, y, s = 1, kind = 0) {
+  cyl(x, z, .17 * s, y, .4 * s, kind ? M.potT : M.pot, {}, 20, .21 * s); cyl(x, z, .19 * s, y + .38 * s, .02, M.soil, {s: false}, 20);
+  if (kind === 2) { for (let i = 0; i < 4; i++) cyl(x + (i - 1.5) * .06 * s, z + (i % 2 - .5) * .08 * s, .045 * s, y + .4 * s, (.3 + rnd() * .5) * s, M.cactus, {s: false}, 10); return; }
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(leafG, i % 3 ? M.leaf : M.leaf2), a = i / n * 6.28 + rnd(), up = .3 + rnd() * .9;
+    m.scale.setScalar(s * (1.2 + rnd() * .8)); m.rotation.set(-up, a, 0, 'YXZ');
+    m.position.set(x, y + (.42 + rnd() * .5) * s, z); add(m, {s: false});
+  }
+}
+function tree(x, z, y, h, flowers = false) {
+  cyl(x, z, .08, y, h * .62, M.bark, {}, 8, .05);
+  for (let i = 0; i < 12; i++) {
+    const a = rnd() * 6.28, r = rnd() * .6 * h / 3;
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry((.3 + rnd() * .28) * h / 3, 1), flowers && i % 3 === 0 ? M.flower : (i % 2 ? M.leaf : M.leaf2));
+    m.position.set(x + Math.cos(a) * r, y + h * (.55 + rnd() * .42), z + Math.sin(a) * r); m.scale.y = .8; add(m, {s: false});
+  }
+}
+function moto(x, z, rot = 0, col = M.white) {
+  const grp = new THREE.Group(); grp.position.set(x, LY, z); grp.rotation.y = rot; cur.add(grp); const was = cur; cur = grp; const ly = LY; LY = 0;
+  rb(-.55, .5, .28, .6, -.16, .16, col, .1); rb(-.42, .15, .6, .72, -.14, .14, M.dark, .05); rb(.38, .5, .4, .95, -.12, .12, col, .04);
+  bx(.47, .5, .95, 1.0, -.32, .32, M.black); bx(-.62, -.3, .55, .62, -.1, .1, col);
+  for (const dx of [-.62, .62]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.22, .07, 10, 24), M.black); t.position.set(dx, .29, 0); add(t, {s: false}); }
+  cur = was; LY = ly; const ax = Math.abs(Math.cos(rot)) > .7 ? .6 : .2, az = .8 - ax; const pr = box(x - ax, x + ax, LY, LY + .9, z - az, z + az, M.glass, {s: false, sh: false}); pr.visible = false; solids.push(pr);
+}
+
+// ---------- palette from the 20/11/2026 interior renders ----------
+const texStone = cv(512, 512, (g, w, h) => {
+  g.fillStyle = '#bab9b4'; g.fillRect(0, 0, w, h);
+  const c = ['#a8a7a2', '#cac9c4', '#9e9c97', '#d4d2cd', '#b1aca4'];
+  for (let i = 0; i < 7000; i++) { g.globalAlpha = .25 + rnd() * .4; g.fillStyle = c[i % 5]; g.beginPath(); g.arc(rnd() * w, rnd() * h, rnd() * 2.2 + .4, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.strokeStyle = 'rgba(140,138,133,.55)'; g.lineWidth = 2;
+  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); }
+});
+const texPlank = cv(512, 512, (g, w, h) => {
+  for (let r = 0; r < 8; r++) { let x = -rnd() * 300; while (x < w) { const len = 220 + rnd() * 200, c = 226 + rnd() * 12; g.fillStyle = `rgb(${c|0},${c*.97|0},${c*.92|0})`; g.fillRect(x, r * 64, len, 64); g.fillStyle = 'rgba(160,145,125,.35)'; g.fillRect(x, r * 64, 2, 64); x += len; } g.fillStyle = 'rgba(170,155,135,.4)'; g.fillRect(0, r * 64, w, 2); }
+});
+const texHerr = cv(512, 512, (g, w, h) => {
+  const B = 512 / 6, P = 32, cols = ['#8e7058', '#7f6450', '#977a61', '#846852', '#8a6c54'];
+  for (let b = 0; b < 6; b++) { const d = b % 2 ? 1 : -1, x0 = b * B, x1 = x0 + B;
+    for (let y = -2 * B; y < h + 2 * B; y += P) { g.fillStyle = cols[(rnd() * 5) | 0]; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + d * B); g.lineTo(x1, y + d * B + P); g.lineTo(x0, y + P); g.closePath(); g.fill(); g.strokeStyle = 'rgba(50,35,25,.35)'; g.lineWidth = 1.5; g.stroke(); } }
+});
+const texStick = tileTex(['#e9dfd2', '#e4d9cb', '#ede5da'], 16, 3, '#d3c7b8', 2);
+const texGrid = tileTex(['#f5f4f1', '#f1f0ec'], 12, 12, '#d6d2cc', 2);
+const texZel = tileTex(['#efe8dc', '#e6dccb', '#f3ede3', '#ded2bf', '#ebe2d3'], 6, 3, '#f6f2ea', 3);
+const texPinkV = tileTex(['#e8c6c3', '#e3bfbc', '#eccdca'], 6, 3, '#f6eae8', 3);
+const texGreige = tileTex(['#e2dbd2', '#ddd5cb', '#e6e0d8'], 6, 6, '#cfc7bc', 2);
+const texDot = cv(256, 256, (g, w, h) => {
+  g.fillStyle = '#f3f2ef'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d6d2cc'; g.lineWidth = 2;
+  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+  g.fillStyle = '#151515'; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { g.beginPath(); g.moveTo(i * 64, j * 64 - 9); g.lineTo(i * 64 + 9, j * 64); g.lineTo(i * 64, j * 64 + 9); g.lineTo(i * 64 - 9, j * 64); g.fill(); }
+});
+const texMOP = tileTex(['#efe9df', '#e4dccf', '#f6f1ea', '#ddd4c7', '#ebe5dd', '#e9e1d8', '#f1ece6'], 16, 16, '#d9d1c6', 1);
+const texScallop = cv(256, 256, (g, w, h) => {
+  g.fillStyle = '#e9eee4'; g.fillRect(0, 0, w, h); const c = ['#b7c4aa', '#aebc9f', '#bfcab3', '#b3c0a5'];
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) { const x = i * 32 + 2, y = r * 64 + 2; g.fillStyle = c[(i + r) % 4]; g.beginPath(); g.moveTo(x, y + 62); g.lineTo(x, y + 14); g.arc(x + 14, y + 14, 14, Math.PI, 0); g.lineTo(x + 28, y + 62); g.fill(); }
+});
+const texMesh = cv(256, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let i = 0; i < 256; i += 16) { g.fillRect(i, 0, 5, h); g.fillRect(0, i, w, 5); } }, false);
+const texFlute = cv(256, 64, (g, w, h) => { for (let i = 0; i < 16; i++) { const gr = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, '#6f5543'); gr.addColorStop(.5, '#a3866d'); gr.addColorStop(1, '#6a5141'); g.fillStyle = gr; g.fillRect(i * 16, 0, 16, h); } });
+const texVg = cv(256, 64, (g, w, h) => { g.fillStyle = '#e9ddd6'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,120,110,.35)'; for (let i = 0; i < 12; i++) g.fillRect(i * 256 / 12, 0, 2, h); });
+const texTerraF = tileTex(['#c98f6e', '#c58a69', '#cd9573', '#c08767'], 8, 8, '#b48060', 2);
+const texTerraW = tileTex(['#c58a69', '#be8262', '#cc9373', '#c48a6d'], 16, 2, '#a97457', 2);
+const texPeg = cv(128, 128, (g, w, h) => { g.fillStyle = '#2d2e30'; g.fillRect(0, 0, w, h); g.fillStyle = '#121212'; for (let i = 8; i < w; i += 16) for (let j = 8; j < h; j += 16) { g.beginPath(); g.arc(i, j, 2.6, 0, 7); g.fill(); } });
+const texPegW = cv(128, 128, (g, w, h) => { g.fillStyle = '#efebe4'; g.fillRect(0, 0, w, h); g.fillStyle = '#bdb4a8'; for (let i = 8; i < w; i += 16) for (let j = 8; j < h; j += 16) { g.beginPath(); g.arc(i, j, 2.6, 0, 7); g.fill(); } });
+const texTerrW = noise('#efe9e1', ['#c9a48a', '#b9b1a6', '#d8cfc3', '#a88f7d', '#e1b9a0'], .9, 1800, 3);
+const texBrick = tileTex(['#a9adb0', '#b4b8ba', '#9fa3a6', '#bcbfc1'], 3, 12, '#c9cbcc', 2);
+Object.assign(M, {
+  stone: std(0xffffff, {map: rep(texStone, .42), roughness: .55}), plank: std(0xffffff, {map: rep(texPlank, .83), roughness: .5}),
+  dwood: std(0x6d5848, {map: texWood, roughness: .45}), gwood: std(0x8f8d8b, {map: texWood, roughness: .5}), herr: std(0xffffff, {map: rep(texHerr, .62), roughness: .45}),
+  stick: std(0xffffff, {map: texStick, roughness: .3}), grid: std(0xffffff, {map: texGrid, roughness: .25}), zel: std(0xffffff, {map: texZel, roughness: .12}),
+  pinkV: std(0xffffff, {map: texPinkV, roughness: .15}), greT: std(0xffffff, {map: texGreige, roughness: .35}), dot: std(0xffffff, {map: rep(texDot, .83), roughness: .25}),
+  mop: std(0xffffff, {map: texMOP, roughness: .2, metalness: .1}), scallop: std(0xffffff, {map: texScallop, roughness: .2}),
+  mesh: std(0xc8b195, {alphaMap: texMesh, alphaTest: .5, side: THREE.DoubleSide, roughness: .7}),
+  flute: std(0xffffff, {map: texFlute, roughness: .6}), vg: std(0xffffff, {map: texVg, roughness: .7}),
+  terraF: std(0xffffff, {map: rep(texTerraF, .83), roughness: .85}), terraW: std(0xffffff, {map: texTerraW, roughness: .85}),
+  peg: std(0xffffff, {map: texPeg, roughness: .7}), pegW: std(0xffffff, {map: texPegW, roughness: .7}), terrW: std(0xffffff, {map: texTerrW, roughness: .4}),
+  brick: std(0xffffff, {map: texBrick, roughness: .9}),
+  greige: std(0xe6ddd1, {roughness: .9}), cream: std(0xf3eee6, {roughness: .5}), blush: std(0xe9cdc8, {roughness: .8}), pinkW: std(0xf2e1dd, {roughness: .9}),
+  g1: std(0x5d5f62, {roughness: .9}), g2: std(0x7c7e80, {map: texFabric, roughness: 1}), g3: std(0x9a9c9e, {roughness: .7}),
+  boucle: std(0xf1ece4, {map: texFabric, roughness: 1}), brownB: std(0x76665a, {map: texFabric, roughness: 1}), rust: std(0xb5654a, {roughness: .8}),
+  mint: std(0xd3dccd, {roughness: .5}), frameW: std(0xe7e0d6, {roughness: .5}), bronze: std(0x5e4b3d, {metalness: .4, roughness: .45}),
+  jute: std(0xd8c9b2, {map: texFabric, roughness: 1}), dkWood: std(0x8a6a50, {roughness: .55}),
+  wallD: std(0xf2ede6, {roughness: .92, side: THREE.DoubleSide}), oakD: std(0xffffff, {map: texOak, roughness: .55, side: THREE.DoubleSide}),
+  fluteD: std(0xffffff, {map: texFlute, roughness: .6, side: THREE.DoubleSide}),
+  bubble: new THREE.MeshStandardMaterial({color: 0xf8f5f0, emissive: 0xfff0d8, emissiveIntensity: .55, transparent: true, opacity: .82, roughness: .12}),
+  frost: std(0xf7f6f2, {emissive: 0xfbf6ec, emissiveIntensity: .35, roughness: .3})
+});
+M.sage.color.set(0xa9b59f); M.gate.color.set(0xc6ad8f); M.bubble.userData.noAO = true;
+
+// ---------- shape helpers: annular sectors, vertical cut-outs, pill outlines ----------
+function sector(cx, cz, r0, r1, a0, a1, y0, y1, mat, o) {
+  const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r1 / .1)), pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r1 * Math.sin(a), cz + r1 * Math.cos(a)]); }
+  if (r0 > 0) for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; pts.push([cx + r0 * Math.sin(a), cz + r0 * Math.cos(a)]); } else pts.push([cx, cz]);
+  const g = new THREE.ExtrudeGeometry(poly(pts), {depth: y1 - y0, bevelEnabled: false}); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o);
+}
+const pillS = (u0, u1, y0, y1) => { const r = (u1 - u0) / 2, c = u0 + r, p = new THREE.Shape(); p.moveTo(u0, y0 + r); p.lineTo(u0, y1 - r); p.absarc(c, y1 - r, r, Math.PI, 0, true); p.lineTo(u1, y0 + r); p.absarc(c, y0 + r, r, 0, Math.PI, true); return p; };
+const R = (u0, u1, y0, y1) => hRect(u0, u1, LY + y0, LY + y1), A = (u0, u1, y0, y1) => hArch(u0, u1, LY + y0, LY + y1), C = (cu, cy, r) => hCirc(cu, LY + cy, r), P = (u0, u1, y0, y1) => pillS(u0, u1, LY + y0, LY + y1);
+// a flat cut-out standing upright: axis 'x' spans x and sits at z = at..at+t; axis 'z' spans z and sits at x = at-t..at
+function vshape(shape, axis, at, t, mat, o = {s: false}) {
+  const g = new THREE.ExtrudeGeometry(shape, {depth: t, bevelEnabled: false, curveSegments: 28});
+  if (axis === 'z') g.rotateY(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); if (axis === 'z') m.position.x = at; else m.position.z = at; return add(m, o);
+}
+const holes = (s, list) => { for (const h of list) s.holes.push(h); return s; };
+
+// ---------- furniture in the new style ----------
+function bed2(x0, x1, z0, z1, head, fab = M.boucle, throwM = M.fabric2, hh = .95) {
+  const X = head[1] === 'x', sg = head[0] === '-' ? -1 : 1;
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = X ? x1 - x0 : z1 - z0, Wd = X ? z1 - z0 : x1 - x0;
+  const hx = X ? (sg < 0 ? x0 : x1) : cx, hz = X ? cz : (sg < 0 ? z0 : z1), f = (sg < 0 ? '+' : '-') + head[1];
+  obox(hx, hz, f, .02, L, -Wd / 2, Wd / 2, .04, .36, fab, .14);
+  obox(hx, hz, f, .1, L - .08, -Wd / 2 + .06, Wd / 2 - .06, .36, .54, M.linen, .08);
+  obox(hx, hz, f, L * .5, L - .04, -Wd / 2 + .02, Wd / 2 - .02, .5, .57, throwM, .04, {s: false});
+  obox(hx, hz, f, 0, .2, -Wd / 2, Wd / 2, .3, hh, fab, .09);
+  for (const k of [-.25, .25]) obox(hx, hz, f, .22, .5, Wd * k - .32, Wd * k + .32, .54, .72, M.linen, .08, {s: false});
+}
+function standW(x, z) { for (const [y, r] of [[0, .24], [.2, .26], [.4, .24]]) rb(x - r, x + r, y, y + .2, z - .2, z + .2, M.cream, .09); }
+function standA(x, z, f) { obox(x, z, f, 0, .38, -.22, .22, .5, .58, M.pinkW, .02); for (const k of [-.19, .19]) obox(x, z, f, 0, .38, k - .03, k + .03, 0, .5, M.pinkW); obox(x, z, f, 0, .38, -.2, .2, .32, .5, M.pinkW, .02); }
+function blobs(x, z, top, n, spread = .35) {
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4, r = spread * Math.sqrt((i + .5) / n), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, y = top - .6 - (i / n) * 1.9;
+    cyl(px, pz, .004, y, top - y, M.black, {s: false, sh: false}, 4);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.13 + rnd() * .05, 18, 12), M.bubble); m.scale.set(1, .8 + rnd() * .5, .9); m.position.set(px, y - .1, pz); add(m, {s: false, sh: false});
+  }
+}
+function fan(x, z, y) { cyl(x, z, .015, y, .5, M.white, {s: false}, 8); cyl(x, z, .1, y - .1, .12, M.white, {s: false}, 16);
+  for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.75, .015, .12), M.oak); const a = i * 2.094; b.position.set(x + Math.cos(a) * .45, y - .05, z + Math.sin(a) * .45); b.rotation.y = -a; b.rotation.x = .12; add(b, {s: false}); } }
+function cloud(x, z, y) { cyl(x, z, .006, y, LY + LH - y, M.white, {s: false}, 4); for (let i = 0; i < 9; i++) { const a = i * .7, r = i ? .2 + (i % 3) * .06 : 0; const m = new THREE.Mesh(new THREE.SphereGeometry(.16 - (i % 3) * .02, 16, 10), M.frost); m.position.set(x + Math.cos(a) * r, y - .08 + (i % 2) * .06, z + Math.sin(a) * r); add(m, {s: false, sh: false}); } }
+function wardrobeShaker(x0, x1, z0, z1, h, mat, face) {
+  wardrobe(x0, x1, z0, z1, h, mat, face, 1.0, .08);
+  const [dx, dz] = DIR[face], along = dx ? z1 - z0 : x1 - x0, n = Math.max(1, Math.round(along / .5)), fx = dx > 0 ? x1 : x0, fz = dz > 0 ? z1 : z0;
+  for (let i = 0; i < n; i++) for (const [y0, y1] of [[.12, 1.05], [1.15, h - .12]]) {
+    const a = (dx ? z0 : x0) + along * i / n + .07, b = (dx ? z0 : x0) + along * (i + 1) / n - .07;
+    for (const [p0, p1, q0, q1] of [[a, b, y0, y0 + .03], [a, b, y1 - .03, y1], [a, a + .03, y0, y1], [b - .03, b, y0, y1]])
+      dx ? bx(fx + (dx > 0 ? 0 : -.015), fx + (dx > 0 ? .015 : 0), q0, q1, p0, p1, mat, {s: false, sh: false}) : bx(p0, p1, q0, q1, fz + (dz > 0 ? 0 : -.015), fz + (dz > 0 ? .015 : 0), mat, {s: false, sh: false});
+  }
+}
+// small builders shared by the upper floors
+// rounded top along a polyline of [x, z] points at height y (parapets, guards, spine walls)
+const cap = (pts, y, r = .04, mat = M.wall) => add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y, z))), Math.max(2, pts.length * 3), r, 10), mat), {s: false});
+const parapet = (x1, z1, x2, z2, y0 = LY, h = 1.0) => { seg(x1, z1, x2, z2, y0, h - .04, M.wall, .08); cap([[x1, z1], [x2, z2]], y0 + h - .04); };
+const arcGuard = (cx, cz, r, a0, a1, y0, h) => { arcW(cx, cz, r, a0, a1, M.wall, y0, h - .05, .1); cap(circP(cx, cz, r, 24, a0, a1).concat([[cx + r * Math.sin(a1), cz + r * Math.cos(a1)]]), y0 + h - .05, .05); };
+// window in a wall line: plaster below the sill and above the head, glass and a frame
+function win(x1, z1, x2, z2, sill, head, frame = M.frameW) {
+  seg(x1, z1, x2, z2, LY, sill, M.wall, .1); seg(x1, z1, x2, z2, LY + head, LH - head, M.wall, .1);
+  seg(x1, z1, x2, z2, LY + sill, head - sill, M.glass, .02, {sh: false});
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+  for (const y of [sill, head - .05]) seg(x1, z1, x2, z2, LY + y, .05, frame, .07, {s: false});
+  for (const t of [0, len - .05]) seg(x1 + ux * t, z1 + uz * t, x1 + ux * (t + .05), z1 + uz * (t + .05), LY + sill, head - sill, frame, .07, {s: false});
+  seg(x1, z1, x2, z2, LY + sill - .03, .03, M.white, .16, {s: false});
+}
+const mould = (x0, x1, y0, y1, z, mat = M.white) => { for (const [a, b, c, d] of [[x0, x1, y0, y0 + .03], [x0, x1, y1 - .03, y1], [x0, x0 + .03, y0, y1], [x1 - .03, x1, y0, y1]]) bx(a, b, c, d, z - .02, z, mat, {s: false, sh: false}); };
+function vaultEdges(x0, x1, z0, z1, r) { for (const [zc, t0] of [[z0 + r, Math.PI / 2], [z1 - r, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, x1 - x0, 20, 1, true, t0, Math.PI / 2), M.wallD); m.rotation.z = Math.PI / 2; m.position.set((x0 + x1) / 2, LY + LH - r, zc); add(m, {s: false, sh: false}); } }
+const porthole = (x, z, y, r, axis) => { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 28), M.frost); if (axis === 'z') d.rotation.y = Math.PI / 2; d.position.set(x, LY + y, z); add(d, {s: false, sh: false}); };
+
+// ================= SHELL: party walls, back wall, sculpted front facade, gate =================
+cur = G.shell; LY = 0;
+box(-.02, 14.25, -.2, TOP, -.2, .1, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.wall, M.shellP];
+box(-.02, 14.25, -.2, TOP, 4.6, 4.9, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.shellP, M.wall];
+{ // back wall: three tall arches over a wide white-framed glazing (kitchen), windows per floor above
+  const o = new THREE.Shape(); o.moveTo(.1, -.2); o.lineTo(4.6, -.2); o.lineTo(4.6, TOP); o.lineTo(.1, TOP); o.closePath();
+  facadeWall(o, [
+    {p: hRect(.85, 2.05, .95, 3.2), glass: true}, {p: hRect(2.1, 4.48, .05, 3.2), glass: true},
+    {p: hArch(.35, 1.55, 3.4, 5.2), glass: true}, {p: hArch(1.75, 2.95, 3.4, 5.2), glass: true}, {p: hArch(3.15, 4.35, 3.4, 5.2), glass: true},
+    {p: hRect(1.7, 2.92, 6.25, 8.0), glass: true},   // F2 bedroom 03: 1.2 m sliding window (plan z 1.70-2.92), sill .85, head at the ceiling under the roman blind
+    {p: hRect(.35, 1.2, 9.3, 10.6), glass: true}, {p: hArch(2.5, 4.2, 9.1, 11.05), glass: true},
+    {p: hRect(.35, 1.2, 12.4, 13.9), glass: true}, {p: hArch(2.6, 4.2, 12.4, 14.45), glass: true}
+  ], 0, .2, M.plaster, M.frameW);
+  // back glazing (plan): a window over the hob counter, then sliding garden doors either side of a fixed pane
+  for (const z of [1.45, 2.87, 3.68]) box(-.17, -.03, z < 2.2 ? .95 : .05, 3.2, z - .025, z + .025, M.frameW, {s: false});
+  box(-.17, -.03, 2.075, 2.125, .85, 4.48, M.frameW, {s: false});
+}
+{ // front facade: round window with an oak shutter, slot window, curved drum carrying the 3rd-floor balcony,
+  // planted light well, arched balcony door, and a deep concave parapet between two fins at the top
+  const cy = 14.44, r = 2.04, a = Math.atan2(15.4 - cy, 1.8);
+  const o = new THREE.Shape(); o.moveTo(0, 2.8); o.lineTo(4.7, 2.8); o.lineTo(4.7, TOP); o.lineTo(4.15, TOP); o.absarc(2.35, cy, r, a, Math.PI - a, true); o.lineTo(0, TOP); o.closePath();
+  facadeWall(o, [
+    {p: hCirc(3.35, 4.28, .95), glass: true, ring: [3.35, 4.28, .95]},
+    {p: hRect(.1, 2.3, 2.8, 5.25)},   // open recess under the 2nd floor, outside bedroom 01's curved wall (mezzanine plan)
+    // 2nd and 3rd floors are open between the corner piers (concept plans): the curved WC 02 wall is the 'drum',
+    // the planted light well beside it; on the 3rd floor the drum's top is the balcony
+    {p: hRect(.3, 4.4, 5.55, 8.25)},
+    {p: hRect(.3, 4.4, 8.55, 10.9)}
+  ], 14.25, .25, M.plaster, M.bronze);
+  { const s = new THREE.Shape(); s.moveTo(3.35, 3.38); s.absarc(3.35, 4.28, .9, -Math.PI / 2, Math.PI / 2, false); s.lineTo(3.35, 3.38); vshape(s, 'z', 13.99, .03, M.dkWood); }
+  // 3rd-floor balcony on top of the drum (the 2nd floor's curved WC 02 wall, centre (11.03, 2.3)): a black bar railing
+  { const cx = 11.03, cz = 2.3, r = 2.97, a0 = 86.7 * DEG, a1 = 128.8 * DEG, n = 22;
+    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; cyl(cx + r * Math.sin(a), cz + r * Math.cos(a), .011, 8.4, 1.02, M.black, {s: false}, 6); }
+    arcW(cx, cz, r, a0, a1, M.black, 9.4, .035, .045, {s: false});
+    for (let i = 0; i < 8; i++) { const A = a0 + (a1 - a0) * i / 8, B = a0 + (a1 - a0) * (i + 1) / 8; const m = seg(cx + r * Math.sin(A), cz + r * Math.cos(A), cx + r * Math.sin(B), cz + r * Math.cos(B), 8.4, 1.0, M.glass, .05); m.visible = false; } }
+  // gate: fine-mesh leaves (one folded open) and a door leaf with rounded-square holes, timber frame
+  const texH = cv(256, 512, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 512); g.fillStyle = '#000'; for (let i = 0; i < 5; i++) for (let j = 0; j < 10; j++) { g.beginPath(); g.roundRect ? g.roundRect(i * 51.2 + 9, j * 51.2 + 9, 33, 33, 10) : g.rect(i * 51.2 + 9, j * 51.2 + 9, 33, 33); g.fill(); } }, false);
+  const gateH = std(0xc6ad8f, {alphaMap: texH, alphaTest: .5, side: THREE.DoubleSide, roughness: .7}), frameG = std(0xc6ad8f, {roughness: .7});
+  const leaf = (zc, wd, rot, x, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(wd, 2.55), mat); m.position.set(x, 1.15, zc); m.rotation.y = rot; add(m); };
+  // folding mesh gate (plan): five leaves folded back in a zigzag against the party wall; fixed panel with the parcel box
+  for (let i = 0; i < 5; i++) leaf(.32 + i * .25, .5, i % 2 ? .52 : -.52, 14.365, M.mesh);
+  leaf(3.72, 1.48, Math.PI / 2, 14.12, gateH);
+  box(14.07, 14.17, -.15, 2.62, 2.92, 2.98, frameG); box(14.07, 14.17, -.15, 2.62, .2, .26, frameG); box(14.07, 14.17, -.15, 2.62, 4.42, 4.48, frameG);
+  box(14.0, 14.25, 2.45, 2.8, .1, 4.6, frameG); box(14.0, 14.7, 2.8, 2.88, .1, 4.6, M.plaster);
+  for (const z of [1.2, 3.4]) cyl(14.45, z, .05, 2.77, .02, M.lamp, {s: false, sh: false}, 16);
+  // bench with a tiled base and a rounded timber seat, cactus bed at its end (as in the renders)
+  // bench against the fixed panel (plan: z 2.9-4.1, 0.45 deep): tiled base, dark timber seat with a rounded end; cactus bed
+  box(14.17, 14.58, -.15, .3, 3.12, 4.1, M.stick); sector(14.375, 3.12, 0, .205, Math.PI / 2, 1.5 * Math.PI, -.15, .3, M.stick);
+  bx(14.16, 14.62, .3, .38, 3.1, 4.1, M.dkWood); sector(14.39, 3.1, 0, .23, Math.PI / 2, 1.5 * Math.PI, .3, .38, M.dkWood);
+  box(14.17, 14.6, -.15, .2, 4.1, 4.6, M.stick); box(14.19, 14.58, .2, .22, 4.12, 4.58, M.soil, {s: false});
+  for (const [z, h] of [[4.2, 1.2], [4.3, .8], [4.45, 1.0], [4.52, .55]]) cyl(14.3 + (z * 7 % .25), z, .05, .2, h, M.cactus, {s: false}, 10);
+  for (const z of [4.25, 4.45]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 10), M.cactus); b.position.set(14.47, .3, z); add(b, {s: false}); }
+}
+
+// ================= GROUND FLOOR (+0.00): grey stone floor, timber-look planks at the lobby =================
+level('G', 0);
+// ground-floor builders: an upright extrusion of a plan outline, a flat floor patch of any outline, a capsule outline,
+// and the circle through three points (used for the curved WC wall)
+const g_ext = (pts, y0, y1, mat, o) => { const g = new THREE.ExtrudeGeometry(poly(pts), {depth: y1 - y0, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o); };
+const g_patch = (pts, mat, dy = .006) => { const g = new THREE.ShapeGeometry(poly(pts)); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + dy; add(m, {s: false, sh: false}); return m; };
+const g_capsule = (x0, x1, z0, z1, n = 10) => { const r = (z1 - z0) / 2, c = (z0 + z1) / 2, p = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; p.push([x1 - r + r * Math.cos(a), c + r * Math.sin(a)]); } for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + Math.PI * i / n; p.push([x0 + r + r * Math.cos(a), c + r * Math.sin(a)]); } return p; };
+function g_circ3([ax, az], [bx_, bz], [cx_, cz]) { const d = 2 * (ax * (bz - cz) + bx_ * (cz - az) + cx_ * (az - bz)), q = (x, z) => x * x + z * z; const ux = (q(ax, az) * (bz - cz) + q(bx_, bz) * (cz - az) + q(cx_, cz) * (az - bz)) / d, uz = (q(ax, az) * (cx_ - bx_) + q(bx_, bz) * (ax - cx_) + q(cx_, cz) * (bx_ - ax)) / d; return [ux, uz, Math.hypot(ax - ux, az - uz)]; }
+slab(0, rectP(0, 14, 0, 4.7), [], M.stone);
+// garage + lobby floor: white stick planks, meeting the grey stone of the living room in a curve round the spiral stair
+{ const pts = [[10.42, 3.55], [9.62, 2.88]]; for (let i = 0; i <= 14; i++) { const a = .42 + (2.56 - .42) * i / 14; pts.push([8.97 + 1.6 * Math.sin(a), 1.43 + 1.6 * Math.cos(a)]); }
+  pts.push([9.9, .1], [14.0, .1], [14.0, 4.6], [11.63, 4.6], [11.63, 3.55]); g_patch(pts, M.plank);
+  const e = []; for (let i = 0; i <= 14; i++) { const a = .42 + (2.56 - .42) * i / 14; e.push([8.97 + 1.6 * Math.sin(a), 1.43 + 1.6 * Math.cos(a)]); }
+  for (let i = 0; i < e.length - 1; i++) seg(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], LY, .012, M.white, .03, {s: false, sh: false, ext: .01}); }
+patch(9.0, 11.6, 3.55, 4.6, M.greT, .009);
+// WC 01 (plan): a short wall from the party wall, a curved wall carrying a curved sliding door (parked open behind it),
+// then a straight wall facing the garage and the wall to the shoe closet
+w(9.01, 4.6, 9.01, 4.0);
+{ const [ux, uz, R] = g_circ3([9.0, 4.02], [9.85, 3.9], [10.47, 3.55]), ang = (x, z) => Math.atan2(x - ux, z - uz);
+  const a0 = ang(9.0, 4.02), a1 = ang(9.85, 3.9), a2 = ang(10.47, 3.55);
+  arcW(ux, uz, R, a0, a1, M.wall, LY, LH, .07); arcW(ux, uz, R, a1, a2, M.wall, LY + 2.12, LH - 2.12, .07);
+  const r = R - .065; arcW(ux, uz, r, Math.asin((9.3 - ux) / r), Math.asin((10.09 - ux) / r), M.door, LY + .01, 2.1, .035, {s: false});
+  arcW(ux, uz, R - .03, a1, a2, M.chrome, LY + 2.1, .02, .04, {s: false, sh: false}); }
+w(10.42, 3.55, 11.63, 3.55); w(11.63, 3.55, 11.63, 4.6);
+// lobby glazing: slim white frames with arched mullions
+function glassA(x, z0, z1) {
+  seg(x, z0, x, z1, LY, LH, M.glass, .02, {sh: false});
+  const n = Math.max(1, Math.round((z1 - z0) / .65)), pw = (z1 - z0) / n;
+  for (let i = 0; i <= n; i++) bx(x - .025, x + .025, 0, LH, z0 + i * pw - .02, z0 + i * pw + .02, M.frameW, {s: false});
+  for (const y of [.05, LH - .05, 1.0]) bx(x - .025, x + .025, y - .02, y + .02, z0, z1, M.frameW, {s: false});
+  for (let i = 0; i < n; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(pw / 2 - .02, .014, 6, 24, Math.PI), M.frameW); t.rotation.y = Math.PI / 2; t.position.set(x, LY + 1.9, z0 + (i + .5) * pw); add(t, {s: false}); bx(x - .015, x + .015, 1.0, 1.9, z0 + (i + .5) * pw - .012, z0 + (i + .5) * pw + .012, M.frameW, {s: false}); }
+}
+// garage | lobby (plan): a pier at the party wall, two sliding glass panels (one parked open behind the first),
+// a pier, a fixed pane into the shoe closet, then solid wall to the far party wall
+w(12.76, .1, 12.76, .48); glassA(12.75, .48, 1.6); glassA(12.81, .56, 1.56); glassA(12.75, 2.55, 3.47);
+w(12.76, 3.47, 12.76, 3.69); glassA(12.76, 3.69, 4.2); w(12.76, 4.2, 12.76, 4.6);
+// street front behind the folding gate: the same arched glazing, one panel slid open for the way in
+glassA(13.97, .2, 1.5); glassA(13.92, .26, 1.45); glassA(13.97, 2.5, 3.49);
+// spiral stair: open oak treads, a solid oak stringer ribbon, slim core
+// spiral stair as the plans draw it: 1.4 m outer radius round an open 0.35 m core; a twisting oak band on the inner
+// edge carries the thin oak treads, a glass balustrade runs on the outer edge
+stair([{c: [8.97, 1.43], r: .875, a0: -5 * DEG, a1: 272 * DEG}], 1.05, 0, 2.8 / 17, 17, 'lr', {thin: true, rm: M.oakD, rmR: M.glass, drop: .32, mat: M.oak});
+// kitchen (plan): an L of sage shaker units along the party wall (farmhouse sink) and back along the window wall, where
+// the induction hob sits over an oven and the run ends in a rounded corner with a white upstand (renders)
+wardrobe(.8, 3.7, .12, .73, .84, M.sage, '+z', .62, .14);
+{ const L = (e) => { const p = [[.2 - e, .1], [.8 + e, .1], [.8 + e, 1.85]]; for (let i = 1; i < 8; i++) { const a = Math.PI / 2 * (1 - i / 8); p.push([.6 + (.2 + e) * Math.sin(a), 1.85 + (.2 + e) * Math.cos(a)]); } p.push([.6, 2.05 + e], [.2 - e, 2.05 + e]); return p; };
+  g_ext(L(0), .1, .84, M.sage); g_ext(L(-.04), 0, .1, M.dark); g_ext(L(.02), .84, .88, M.white);
+  for (const z of [.95, 1.75]) bx(.8, .805, .12, .82, z - .003, z + .003, M.grey, {s: false});
+  bx(.8, .805, .5, .506, .75, 1.85, M.grey, {s: false}); }
+rb(.3, .75, .88, .895, 1.0, 1.75, M.screen, .01, {s: false}); bx(.8, .815, .2, .78, 1.05, 1.7, M.screen, {s: false}); bx(.815, .83, .72, .74, 1.12, 1.63, M.chrome, {s: false});
+rb(.25, .78, .88, 1.22, 1.88, 1.92, M.white, .015);
+rb(.2, 3.72, .84, .88, .1, .75, M.white, .01);
+skin(.8, 3.7, .1, .12, .55, M.terrW, .88);
+rb(2.45, 3.1, .5, .89, .3, .77, M.white, .03); cyl(2.78, .22, .012, LY + .88, .32, M.chrome, {s: false}, 8); bx(2.77, 2.79, 1.18, 1.2, .22, .4, M.chrome, {s: false});
+rb(1.3, 3.65, 1.55, 2.35, .12, .47, M.sage, .015); for (const x of [1.89, 2.48, 3.06]) bx(x - .003, x + .003, 1.58, 2.32, .47, .475, M.grey, {s: false});
+bx(1.3, 3.65, 1.95, 1.956, .47, .475, M.grey, {s: false});
+for (const y of [1.55, 1.95, 2.33]) bx(.85, 1.3, y, y + .02, .12, .45, M.cream, {s: false});
+for (const [x, y] of [[.95, 1.57], [1.07, 1.57], [1.19, 1.57], [.95, 1.97], [1.07, 1.97], [1.19, 1.97]]) cyl(x, .25, .035, LY + y, .1, M.potT, {s: false}, 10);
+// duct against the party wall behind the tall bank (plan), then the tall bank facing the kitchen: oak larder, white
+// French-door fridge with a black frame under an oak cabinet, oak end panels; the living-room wall ends round
+bx(3.7, 3.78, 0, 2.8, .1, .42, M.wall); bx(3.7, 4.7, 0, 2.8, .34, .42, M.wall);
+wardrobe(3.73, 4.68, .42, 1.05, 2.6, M.oak, '-x', 1.0, .5);
+rb(3.76, 4.36, 0, 1.8, 1.06, 1.99, M.white, .02); bx(3.735, 3.76, .02, 1.79, 1.05, 2.0, M.black, {s: false});
+bx(3.73, 3.74, .05, 1.76, 1.08, 1.515, M.white, {s: false}); bx(3.73, 3.74, .05, 1.76, 1.535, 1.97, M.white, {s: false});
+for (const z of [1.495, 1.555]) bx(3.715, 3.73, .85, 1.35, z - .006, z + .006, M.black, {s: false});
+rb(3.73, 4.68, 1.82, 2.6, 1.05, 2.06, M.oak, .015); bx(3.725, 3.73, 1.85, 2.57, 1.553, 1.559, M.grey, {s: false});
+bx(4.36, 4.68, 0, 1.82, 1.05, 2.06, M.oak); bx(3.73, 4.36, 0, 1.82, 2.0, 2.06, M.oak);
+w(4.75, .1, 4.75, 2.0); cyl(4.75, 2.0, .06, LY, LH, M.wall, {}, 20);
+// island on the plan's band (z 2.87-3.68): a long oak top with rounded ends over a planted terrazzo drum at the window end,
+// sage drawers and a terrazzo drum at the living end; three chairs a side (plan); glass bubble pendants
+g_ext(g_capsule(.2, 3.56, 2.87, 3.68), .74, .79, M.oak);
+cyl(.6, 3.275, .33, LY, .98, M.terrW, {}, 32); cyl(.6, 3.275, .3, LY + .975, .01, M.soil, {s: false}, 28); plant(.6, 3.275, LY + .58, .95);
+cyl(3.16, 3.275, .38, LY, .74, M.terrW, {}, 32);
+rb(2.45, 2.98, .1, .74, 2.92, 3.63, M.sage, .015); for (const z of [2.915, 3.635]) { bx(2.45, 2.98, .42, .426, z - .003, z + .003, M.grey, {s: false}); bx(2.712, 2.718, .1, .74, z - .003, z + .003, M.grey, {s: false}); }
+for (const x of [1.01, 1.66, 2.31]) { chair(x, 3.88, '-z', M.boucle); chair(x, 2.67, '+z', M.boucle); }
+blobs(1.75, 3.27, LY + 5.22, 9, .4);
+// arched zellige niche in a false wall on the party wall, white sideboard with rounded ends, two floating shelves
+// (it sits at the living-room end of the double-height kitchen, next to the TV wall, as the renders show)
+vshape(holes(R(.2, 4.68, 0, 3.85), [A(2.75, 4.5, 0, 3.7)]), 'x', 4.45, .15, M.wall, {});
+vshape(A(2.75, 4.5, 0, 3.7), 'x', 4.58, .02, M.zel);
+rb(2.78, 4.47, .06, .84, 4.15, 4.58, M.white, .2); rb(2.76, 4.49, .84, .88, 4.13, 4.58, M.cream, .02);
+for (const x of [3.33, 3.92]) bx(x - .003, x + .003, .1, .8, 4.145, 4.15, M.grey, {s: false}); bx(2.95, 4.3, .47, .475, 4.145, 4.15, M.grey, {s: false});
+for (const y of [1.5, 1.95]) rb(3.05, 4.2, y, y + .035, 4.33, 4.58, M.cream, .012, {s: false});
+rb(2.98, 3.2, .88, 1.22, 4.3, 4.5, M.cream, .03, {s: false}); for (const [x, y, h] of [[3.3, 1.535, .2], [3.5, 1.535, .14], [3.9, 1.985, .22], [4.05, 1.985, .12]]) cyl(x, 4.46, .045, LY + y, h, M.pot, {s: false}, 12, .03);
+// double-height kitchen (x 0.1-4.7, the mezzanine stops at the living-room wall): curved vault where the walls meet the 2nd-floor slab
+for (const [zc, t0] of [[.1 + 1.4, Math.PI / 2], [4.6 - 1.4, 0]]) { const g = new THREE.CylinderGeometry(1.4, 1.4, 4.6, 24, 1, true, t0, Math.PI / 2), m = new THREE.Mesh(g, M.wallD); m.rotation.z = Math.PI / 2; m.position.set(2.4, 5.25 - 1.4, zc); add(m, {s: false, sh: false}); }
+// living (renders, on the plan's sofa footprint): a false wall on the party wall with three carved shelf slots, a curved
+// two-piece boucle sofa, the brown armchair where the plan draws the chaise, a big round two-tier table, oval jute rug
+{ const sh = R(5.0, 8.2, 0, LH);
+  for (const [x0, x1, y] of [[5.75, 8.0, 1.95], [5.55, 8.05, 1.55], [5.9, 7.85, 1.15]]) { const h = new THREE.Path(); h.moveTo(x0, LY + y); h.lineTo(x1, LY + y); h.quadraticCurveTo((x0 + x1) / 2, LY + y + .38, x0, LY + y); sh.holes.push(h); }
+  vshape(sh, 'x', .1, .15, M.wall, {}); }
+{ const cx = 6.95, cz = 5.55, a0 = Math.PI - .235, a1 = Math.PI + .235;
+  for (const [b0, b1] of [[a0, Math.PI - .006], [Math.PI + .006, a1]]) {
+    sector(cx, cz, 4.4, 5.28, b0, b1, .06, .4, M.boucle); sector(cx, cz, 5.0, 5.3, b0, b1, .4, .78, M.boucle);
+    sector(cx, cz, 4.45, 5.0, b0 + .004, b1 - .004, .4, .5, M.boucle, {s: false}); }
+  for (const a of [a0 + .07, a1 - .07, Math.PI - .05]) { const x = cx + 4.85 * Math.sin(a), z = cz + 4.85 * Math.cos(a); rb(x - .2, x + .2, .5, .78, z - .1, z + .08, M.linen, .08, {s: false}); } }
+{ const cx = 5.42, cz = 1.5, f = Math.atan2(-1.33, -.35);
+  cyl(cx, cz, .4, LY + .03, .4, M.brownB, {}, 32); sector(cx, cz, .25, .42, f - 1.45, f + 1.45, .4, .8, M.brownB); }
+{ const rug = cyl(6.95, 1.5, 1.0, 0, .012, M.jute, {s: false, sh: false}, 48); rug.scale.x = 1.6; }
+cyl(6.75, 1.85, .3, LY + .02, .17, M.dkWood, {}, 40); cyl(6.75, 1.85, .4, LY + .02, .05, M.oak, {s: false}, 40); cyl(6.75, 1.85, .46, LY + .19, .06, M.oak, {}, 48);
+for (const [x, z, h] of [[6.6, 1.75, .12], [6.9, 1.95, .18]]) cyl(x, z, .05, LY + .25, h, M.pot, {s: false}, 12, .03);
+// TV wall (renders): a raised plaster panel on the party wall ending in a curved fin, floating white console, wavy lamps
+bx(4.85, 8.35, 0, LH, 4.5, 4.6, M.wall); arcW(8.35, 4.25, .25, 0, Math.PI / 2, M.wall, LY, LH, .06);
+rb(5.0, 8.3, .12, .4, 4.12, 4.5, M.white, .1); rb(4.98, 8.32, .4, .43, 4.1, 4.5, M.cream, .015, {s: false});
+for (const x of [5.85, 6.65, 7.5]) bx(x - .003, x + .003, .14, .38, 4.115, 4.12, M.grey, {s: false});
+bx(6.0, 7.5, 1.05, 1.9, 4.46, 4.5, M.screen, {s: false});
+{ const ol = std(0xb4aa5c, {roughness: .5});
+  for (const [x, z, h] of [[8.72, 4.3, 1.6], [8.85, 4.05, 1.35]]) { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(x + .06 * Math.sin(t * Math.PI * 5), LY + .03 + t * h, z)); }
+    add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .03, 8), ol), {s: false}); cyl(x, z, .14, LY, .03, ol, {s: false}, 20);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), M.lamp); b.position.set(x, LY + h + .1, z); add(b, {s: false, sh: false}); } }
+// WC 01: stick tiles on the party wall, round walnut vanity and basin (plan), black pill mirror, toilet facing the door
+skin(9.06, 11.58, 4.57, 4.6, 2.3, M.stick); skin(11.55, 11.58, 3.6, 4.57, 2.3, M.stick);
+toilet(11.2, 4.1, '-x');
+cyl(9.62, 4.32, .25, LY + .1, .7, M.walnut, {}, 32); cyl(9.62, 4.32, .26, LY + .8, .03, M.white, {s: false}, 32);
+cyl(9.62, 4.32, .19, LY + .83, .1, M.white, {s: false}, 28); cyl(9.62, 4.53, .012, LY + .9, .2, M.chrome, {s: false}, 8);
+vshape(P(9.44, 9.8, 1.15, 2.05), 'x', 4.545, .02, M.mirror); vshape(holes(P(9.41, 9.83, 1.12, 2.08), [P(9.44, 9.8, 1.15, 2.05)]), 'x', 4.54, .03, M.black);
+// garage: two cream scooters nose to the party wall (plan), a wavy mirror on that wall, three round lamps in the WC wall
+moto(10.52, 1.4, Math.PI / 2, M.cream); moto(11.15, 1.4, Math.PI / 2, M.cream);
+{ const s = new THREE.Shape(); s.moveTo(12.62, LY + .15); s.lineTo(12.62, LY + 2.3); s.lineTo(11.62, LY + 2.3);
+  for (let i = 0; i <= 24; i++) { const y = 2.3 - 2.15 * i / 24; s.lineTo(11.62 - .09 * Math.sin(i / 24 * Math.PI * 5), LY + y); } s.closePath();
+  vshape(s, 'x', .1, .012, M.mirror); }
+for (const [y, lit] of [[.85, 0], [1.35, 1], [1.85, 1]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.1, .018, 8, 24), M.white); t.position.set(11.12, LY + y, 3.49); add(t, {s: false, sh: false});
+  const d = new THREE.Mesh(new THREE.CircleGeometry(.1, 24), M.wallD); d.rotation.y = Math.PI; d.position.set(11.12, LY + y, 3.495); add(d, {s: false, sh: false});
+  if (lit) { const b = new THREE.Mesh(new THREE.SphereGeometry(.055, 14, 10), M.lamp); b.position.set(11.12, LY + y, 3.46); add(b, {s: false, sh: false}); } }
+cyl(12.35, 3.2, .17, LY, .45, M.dark, {}, 20, .2); { const b = new THREE.Mesh(new THREE.SphereGeometry(.17, 16, 12), M.linen); b.scale.y = 1.2; b.position.set(12.08, LY + .2, 3.3); add(b, {s: false}); }
+// shoe closet (plan): oak double door with three portholes a leaf, slanted shoe shelves at the back, oak coat pegs
+for (const [x0, x1] of [[11.7, 12.19], [12.2, 12.69]]) { const c = (x0 + x1) / 2; vshape(holes(R(x0, x1, .01, 2.1), [C(c, .75, .1), C(c, 1.3, .1), C(c, 1.85, .1)]), 'x', 3.53, .04, M.oak); }
+seg(11.68, 3.57, 12.71, 3.57, LY + 2.12, LH - 2.12, M.wall, .1); bx(11.66, 12.73, 2.1, 2.15, 3.52, 3.62, M.oak, {s: false});
+for (const x of [11.66, 12.68]) bx(x, x + .05, 0, 2.15, 3.52, 3.62, M.oak, {s: false});
+bx(11.72, 11.75, 0, 1.25, 4.22, 4.58, M.white); bx(12.63, 12.66, 0, 1.25, 4.22, 4.58, M.white); bx(11.72, 12.66, 1.22, 1.26, 4.2, 4.58, M.white);
+for (let i = 0; i < 6; i++) { const m = bx(11.75, 12.63, .17 + i * .18, .19 + i * .18, 4.24, 4.56, M.white, {s: false}); m.rotation.x = -.32; }
+plant(12.4, 4.4, LY + 1.26, .5); bx(11.68, 11.71, 1.45, 1.6, 3.75, 4.15, M.oak, {s: false});
+for (const z of [3.83, 3.95, 4.07]) seg(11.7, z, 11.86, z, LY + 1.55, .025, M.oak, .025, {s: false});
+// lobby: pegboard nook with a shelf and a shoe rail on the party wall, tall white parcel box with perforated doors at the
+// street wall (opened from outside as well), slanted planter in the front corner, one scooter (plan)
+skin(12.82, 13.65, 4.55, 4.58, 2.2, M.pegW); rb(12.82, 13.65, 2.0, 2.03, 4.3, 4.56, M.white, .01, {s: false});
+for (const y of [.12, .26]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .8, 8), M.chrome); t.rotation.z = Math.PI / 2; t.position.set(13.24, LY + y, 4.42); add(t, {s: false, sh: false}); }
+rb(13.0, 13.3, .85, 1.4, 4.5, 4.55, M.linen, .02, {s: false}); cyl(13.55, 4.55, .09, LY + 1.45, .02, M.white, {s: false}, 20);
+rb(13.65, 13.98, 0, 2.25, 3.49, 4.2, M.white, .01); bx(13.64, 13.65, .1, 1.1, 3.52, 4.17, M.pegW, {s: false}); bx(13.64, 13.65, 1.15, 2.15, 3.52, 4.17, M.pegW, {s: false});
+for (const y of [.95, 1.3]) bx(13.62, 13.65, y, y + .1, 3.53, 3.56, M.white, {s: false});
+g_ext([[12.81, .1], [12.81, .5], [13.9, .17], [13.9, .1]], 0, .42, M.wall); g_patch([[12.85, .12], [12.85, .45], [13.8, .17], [13.8, .12]], M.soil, .425);
+for (const [x, z] of [[13.0, .26], [13.3, .2], [13.6, .16]]) for (let i = 0; i < 4; i++) cyl(x + (i - 1.5) * .04, z + (i % 2) * .03, .02, LY + .42, .25 + i * .07, M.leaf, {s: false}, 6);
+moto(13.27, 1.4, Math.PI / 2, M.cream);
+lamps([[6.2, 1.2], [6.2, 3.6], [8.3, 3.7], [11.0, 2.6], [12.2, 2.6], [13.4, 2.4], [10.3, 4.05], [12.2, 4.3], [13.4, 4.3]], [[6.4, 2.2, 4], [11.5, 2.2]]);
+if (!LITE) { const l = new THREE.PointLight(0xffe2bf, 4, 6, 1.6); l.position.set(2.3, 2.6, 2.9); cur.add(l); ptLights.push(l); }
+// back garden (plan): the boundary wall runs slightly askew; timber deck, a planted bed along the near party wall, the
+// tree in a round terrazzo ring, a round low tea table with four floor seats (renders); glass roof on white ribs,
+// white arches over sage scalloped tiles on the boundary wall (renders), ceiling fan
+cur = G.shell;
+g_ext([[-1.98, 4.9], [-2.19, 4.9], [-2.07, -.2], [-1.9, -.2]], -.12, 5.4, M.plaster);
+g_ext([[-1.95, .12], [0, .12], [0, 4.49], [-1.98, 4.49]], -.12, 0, M.wood, {w: true, s: false});
+box(-2.0, 0, -.12, 5.4, -.2, .12, M.plaster); box(-2.0, 0, -.12, 5.4, 4.49, 4.9, M.plaster);
+for (const [z0, z1] of [[.3, 1.45], [1.75, 2.95], [3.25, 4.35]]) { const x = -1.9 - .08 * ((z0 + z1) / 2 - .1) / 4.5; vshape(hArch(z0, z1, 0, 3.9), 'z', x + .02, .02, M.scallop); vshape(holes(hArch(z0 - .08, z1 + .08, 0, 3.98), [hArch(z0, z1, 0, 3.9)]), 'z', x + .05, .05, M.white); }
+box(-2.0, 0, 5.36, 5.38, .12, 4.49, M.glass, {s: false, sh: false});
+for (let x = -1.85; x < 0; x += .55) box(x - .03, x + .03, 5.3, 5.38, .12, 4.49, M.white, {s: false});
+g_ext([[-1.92, .12], [-.02, .12], [-.02, .85], [-1.92, .85]], 0, .4, M.white); g_ext([[-1.88, .16], [-.06, .16], [-.06, .81], [-1.88, .81]], .4, .41, M.soil, {s: false});
+plant(-1.72, .48, LY + .1, 1.0, 2); plant(-1.35, .48, LY + .1, 1.25); plant(-.75, .48, LY + .1, 1.15); plant(-.3, .48, LY + .1, .9);
+cyl(-.96, 1.65, .22, 0, .3, M.terrW, {}, 28); cyl(-.96, 1.65, .19, .3, .01, M.soil, {s: false}, 24); tree(-.96, 1.65, .3, 4.4);
+cyl(-.66, 3.28, .2, 0, .3, M.terrW, {}, 28); cyl(-.66, 3.28, .48, .3, .06, M.terrW, {}, 40);
+for (const [x, z, back] of [[-.96, 4.02, '-z'], [-.36, 4.02, ''], [-.96, 2.54, ''], [-.36, 2.54, '+z']]) {
+  rb(x - .21, x + .21, .02, .1, z - .21, z + .21, M.linen, .04, {s: false});
+  if (back) obox(x, z, back, -.24, -.19, -.2, .2, .05, .55, M.oak, .015, {s: false}); }
+fan(-.75, 3.1, 4.7);
+// ================= MEZZANINE (+2.80): light oak hall, dark oak in bedroom 01 =================
+level('M', 1);
+// local builders: a flat outline extruded upright, a floor patch of any outline, a D-shaped (flat top, round foot) cut-out
+const m_prism = (pts, y0, y1, mat, o) => { const g = new THREE.ExtrudeGeometry(poly(pts), {depth: y1 - y0, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o); };
+const m_floor = (pts, mat, dy = .007) => { const g = new THREE.ShapeGeometry(poly(pts)); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + dy; return add(m, {s: false, sh: false}); };
+const m_D = (u0, u1, y0, y1) => { const r = (u1 - u0) / 2, c = u0 + r, p = new THREE.Shape(); p.moveTo(u0, LY + y1); p.lineTo(u1, LY + y1); p.lineTo(u1, LY + y0 + r); p.absarc(c, LY + y0 + r, r, 0, Math.PI, true); p.lineTo(u0, LY + y1); return p; };
+const m_arc = (cx, cz, r, a0, a1, n = 12) => Array.from({length: n + 1}, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.sin(a), cz + r * Math.cos(a)]; });
+
+// ---- slab: the mezzanine stops at the storage wall (x 4.7); behind it the kitchen is double height (plan: dashed X).
+// A ledge carries the service shaft by the party wall. The spiral's hole also takes the corner between its lower half
+// and the hall guard (plan: the corner is crossed out, open to the floor below).
+const spiralHole = [[8.97, 1.43], ...circP(8.97, 1.43, 1.45, 36, -5 * DEG, 168 * DEG), [9.25, .005], [7.6, .005], [7.6, 1.43], [8.97 + 1.45 * Math.sin(272 * DEG), 1.43 + 1.45 * Math.cos(272 * DEG)]];
+slab(2.8, [[3.71, 0], [14, 0], [14, 4.7], [4.7, 4.7], [4.7, .33], [3.71, .33]], [spiralHole], M.wood);
+// service shaft (plan: boxed riser with a cross), full height
+m_prism([[3.71, .1], [4.72, .1], [4.72, .33], [3.71, .33]], 0, LH, M.wall); bx(3.71, 4.72, LH - .02, LH, .33, .335, M.skirt, {s: false});
+
+// ---- stair S2 up to the 2nd floor: a U over the kitchen void; solid white balustrades both sides
+// as both plans draw it: the platform is step 1, steps 2-8 run back along the party wall, step 9 is a half-round
+// landing inside the curved wall of WC 03 above (centre (4.5, 3.58), r <= 1.05), steps 10-16 come forward and the
+// 17th riser is the 2nd-floor slab edge at x 6.2; a solid white balustrade on both sides (the inner pair forms the spine)
+stair([{a: [6.2, 4.07], b: [4.5, 4.07], n: 7}, {c: [4.5, 3.575], r: .495, a0: 0, a1: -Math.PI, n: 1}, {a: [4.5, 3.08], b: [6.2, 3.08], n: 7}], .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'lr', {solid: true, foot: .3, arrive: 5.4});
+// low plaster wall closing the slab edge under the flights
+seg(4.75, 3.53, 4.75, 4.6, LY, .82, M.wall, .1); seg(4.75, 2.52, 4.75, 3.53, LY, 1.28, M.wall, .1);
+// platform at the foot of the stair (plan: the step's edge runs on from the flights' divider and sweeps into the wall)
+{ const pts = [[6.2, 3.57], [6.81, 3.57], ...m_arc(6.81, 3.01, .56, 0, Math.PI / 2, 10).slice(1), [7.4, 3.01], [7.4, 4.6], [6.2, 4.6]];
+  m_prism(pts, 0, 2.6 / 17 - .03, M.white); m_prism(pts, 2.6 / 17 - .03, 2.6 / 17, M.oak, {w: true, s: false}); }
+
+// oak ceiling over the platform with the same outline (renders), glowing spheres on the platform and a step
+{ const pts = [[6.2, 3.57], [6.81, 3.57], ...m_arc(6.81, 3.01, .56, 0, Math.PI / 2, 10).slice(1), [7.4, 3.01], [7.4, 4.6], [6.2, 4.6]]; m_prism(pts, LH - .03, LH, M.oak, {s: false}); }
+for (const [x, z, y, r] of [[6.62, 4.25, .153, .17], [5.1, 4.3, 6 * 2.6 / 17, .11]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), M.lamp); b.position.set(x, LY + y + r * .9, z); add(b, {s: false, sh: false}); }
+
+// ---- storage (Kho): walls, door hinged at the stair end, opening into the room (plan)
+w(4.75, .1, 4.75, 2.42);
+seg(4.7, 2.47, 6.3, 2.47, LY, LH, M.wall, .1);
+// front: plain wall behind the altar, then three white sliding panels with a slim grid (renders); header above
+w(6.25, .1, 6.25, .66); seg(6.25, .66, 6.25, 2.42, LY + 2.35, LH - 2.35, M.wall, .12);
+[[.66, 1.27, 6.28], [1.24, 1.85, 6.23], [1.82, 2.43, 6.28]].forEach(([z0, z1, x]) => {
+  rb(x - .02, x + .02, .01, 2.34, z0, z1, M.white, .006);
+  for (const y of [.01, .78, 1.56, 2.31]) bx(x + .021, x + .024, y, y + .025, z0 + .01, z1 - .01, M.skirt, {s: false, sh: false});
+  for (const z of [z0 + .01, z1 - .035]) bx(x + .021, x + .024, .01, 2.34, z, z + .025, M.skirt, {s: false, sh: false}); });
+bx(6.18, 6.32, 2.33, 2.36, .66, 2.42, M.skirt, {s: false});
+for (const y of [0, .55, 1.1, 1.65]) { bx(4.85, 6.17, y, y + .03, .12, .5, M.oak, {s: false}); for (const x of [5.1, 5.55, 6.0]) rb(x - .18, x + .18, y + .03, y + .3, .15, .45, M.cream, .02, {s: false}); }
+bx(4.85, 6.17, 0, 2.2, .12, .13, M.oak); skin(6.17, 6.2, .3, 1.3, 1.6, M.pegW, .4);
+
+// ---- hall: altar on the party wall at the end of the hall (plan 1.2 x 0.6): arched niche, D-shaped wall cabinet
+vshape(holes(R(6.31, 7.5, 0, LH), [A(6.5, 7.31, .25, 2.3)]), 'x', .1, .12, M.wall, {});
+vshape(A(6.5, 7.31, .25, 2.3), 'x', .1, .005, M.greige);
+vshape(m_D(6.56, 7.25, .32, 1.3), 'x', .1, .45, M.cream, {}); rb(6.54, 7.27, 1.3, 1.33, .1, .57, M.oak, .01);
+for (const y of [.62, .95]) bx(6.6, 7.21, y, y + .008, .55, .552, M.grey, {s: false});
+rb(6.62, 7.19, 1.72, 1.75, .1, .3, M.oak, .012); cyl(6.9, .2, .05, LY + 1.75, .2, M.white, {s: false}, 12, .03); { const h = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), M.white); h.position.set(6.9, LY + 1.99, .2); add(h, {s: false}); }
+// guard between the hall and the open stair well: glass with an oak handrail (plan: thin line x 7.51-7.6)
+rail(7.555, .1, 7.555, 1.42);
+// guard along the step-1 radius of the spiral
+rail(8.97 + .35 * Math.sin(-5 * DEG), 1.43 + .35 * Math.cos(-5 * DEG), 8.97 + 1.45 * Math.sin(-5 * DEG), 1.43 + 1.45 * Math.cos(-5 * DEG));
+
+// ---- spiral well: full-height curved wall on the bedroom / WC side (plan hatch), from the bedroom door jamb round
+arcW(8.97, 1.43, 1.5, -1.5 * DEG, Math.PI, M.wall, LY - .15, LH + .15);
+// oak wainscot on its inner face at the landing (renders: oak panel beside the bedroom door)
+arcW(8.97, 1.43, 1.44, -1.5 * DEG, 100 * DEG, M.oak, LY, 1.0, .02, {s: false});
+
+// ---- bedroom 01 entrance: the wall with a filleted inside corner (plan), door from the hall at x 8.04-8.9
+seg(7.455, 3.0, 7.455, 4.6, LY, LH, M.wall, .11); seg(7.4, 2.915, 8.03, 2.915, LY, LH, M.wall, .17);
+m_prism([[7.51, 3.47], ...m_arc(8.02, 3.47, .5, -Math.PI / 2, -Math.PI, 10), [8.03, 2.99], [7.51, 2.99]], 0, LH, M.wall);
+w(8.0, 2.92, 8.93, 2.92, [[.04, .89, 1]]);
+// bedroom wardrobe zone on the party wall (plan: hanging space x 7.5-9.3, closed bay to x 10.2)
+// renders: fluted walnut chest with a tea set under an arched mirror niche, then a tall handleless greige wardrobe
+rb(7.52, 8.45, .02, .86, 4.12, 4.58, M.walnut, .015); skin(7.54, 8.43, 4.1, 4.12, .82, M.flute, .03);
+for (const y of [.31, .59]) bx(7.54, 8.43, y, y + .01, 4.095, 4.1, M.black, {s: false, sh: false});
+bx(7.62, 8.1, .86, .88, 4.25, 4.5, M.black, {s: false}); for (const x of [7.75, 8.0]) { cyl(x, 4.38, .06, LY + .88, .1, M.black, {s: false}, 12); }
+vshape(A(7.6, 8.42, .9, 2.25), 'x', 4.55, .05, M.greige, {}); vshape(holes(A(7.63, 8.39, .93, 2.22), [A(7.66, 8.36, .96, 2.19)]), 'x', 4.53, .02, M.black, {}); vshape(A(7.66, 8.36, .96, 2.19), 'x', 4.535, .01, M.mirror, {});
+rb(8.45, 10.18, 0, 2.38, 3.98, 4.58, M.greige, .012);
+for (const x of [8.88, 9.32, 9.75]) bx(x - .004, x + .004, .03, 2.35, 3.975, 3.98, M.black, {s: false, sh: false});
+{ const e = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.38, 16, 1, false, 0, Math.PI), M.wall); e.position.set(10.18, LY + 1.19, 4.28); e.scale.set(1, 1, 5); add(e); }
+
+// ---- bedroom 01: bed head on the party wall, TV on the WC wall, round window in a deep reveal, curved front wall
+patch(7.52, 12.7, 2.99, 4.6, M.dwood); m_floor([...m_arc(8.97, 1.43, 1.5, -1.5 * DEG, 85 * DEG, 12), [10.5, 1.56], [10.5, 2.99], [8.93, 2.99]], M.dwood); m_floor([[10.47, 1.6], [12.7, 1.6], [12.7, 2.99], [10.47, 2.99]], M.dwood);
+m_floor([[12.7, 1.0], ...m_arc(12.5, 2.37, 1.45, 168 * DEG, 88 * DEG, 14), [14.0, 4.6], [12.7, 4.6]], M.dwood, .006);
+skin(10.26, 13.5, 4.55, 4.6, 1.05, M.flute); bx(10.26, 13.5, 1.05, 1.07, 4.53, 4.6, M.led, {s: false, sh: false});
+bed2(11.22, 12.8, 2.5, 4.55, '+z', M.boucle, M.fabric2, .85);
+rb(11.29, 12.74, 0, 2.2, 1.58, 1.7, M.wall, .02); bx(11.4, 12.63, .5, .62, 1.6, 1.701, M.wallD, {s: false});
+bx(11.42, 12.62, 1.08, 1.78, 1.7, 1.73, M.screen, {s: false}); rb(12.74, 13.2, .5, .53, 1.6, 1.85, M.white, .01);
+cyl(13.0, 1.72, .06, LY + .53, .16, M.dark, {s: false}, 12); plant(13.0, 1.72, LY + .6, .55);
+// curved front wall (plan: r 1.39-1.5 about (12.5, 2.37)), from the window wall down to the WC wall
+arcW(12.5, 2.37, 1.445, 88 * DEG, 168 * DEG, M.wall, LY, LH, .11);
+// round window in a deep reveal (plan: reveal x 13.5-14.0): plaster wall with the round hole, oak lining, window seat
+{ const cz = 3.35, cy = 4.35 - LY, r = 1.0;
+  vshape(holes(R(2.37, 4.6, 0, LH + .15), [C(cz, cy, r)]), 'z', 14.0, .5, M.wall, {});
+  vshape(holes(C(cz, cy, r + .001), [C(cz, cy, r - .04)]), 'z', 14.0, .5, M.oak, {});
+  rb(13.52, 13.98, .62, .82, cz - .6, cz + .6, M.boucle, .05);
+  for (const z of [cz - .38, cz + .3]) rb(13.72, 13.92, .82, 1.08, z - .19, z + .19, M.linen, .06, {s: false}); }
+curtain(13.42, 3.95, 4.55, .05, LH - .37);
+// ceiling bulkhead along the window wall and the curved wall (plan: thin line x 13.5, then r 0.95 about (12.56, 2.37))
+m_prism([[13.5, 4.6], [13.5, 2.37], ...m_arc(12.56, 2.37, .95, 90 * DEG, 168 * DEG, 12).slice(1), ...m_arc(12.5, 2.37, 1.39, 168 * DEG, 88 * DEG, 12), [14.0, 4.6]], LH - .3, LH, M.wall, {s: false});
+
+// ---- WC PN01: entered from the bedroom, door hinged by the spiral wall, opening into the WC (plan)
+w(10.47, 1.53, 12.8, 1.53, [[.05, .78, -1, M.dkWood]]);
+w(12.75, .1, 12.75, .66); win(12.75, .66, 12.75, .9, .3, 2.2); w(12.75, .9, 12.75, 1.58);
+m_floor([[12.7, .1], [12.7, 1.48], [10.47, 1.48], ...m_arc(8.97, 1.43, 1.5, 88 * DEG, 166 * DEG, 10)], M.greT);
+skin(10.9, 12.7, .1, .115, 2.3, M.stick); toilet(11.31, .42, '+z');
+// round walnut vanity in the corner pocket by the spiral wall, white top, pill mirror on the party wall
+cyl(10.45, .37, .24, LY + .42, .36, M.walnut, {}, 32); cyl(10.45, .37, .25, LY + .78, .03, M.white, {s: false}, 32);
+{ const b = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.white); b.rotation.x = Math.PI; b.scale.set(1, .5, 1); b.position.set(10.45, LY + .85, .37); add(b, {s: false}); }
+cyl(10.45, .15, .012, LY + .81, .2, M.chrome, {s: false}, 8);
+vshape(P(10.23, 10.67, 1.15, 2.0), 'x', .1, .02, M.mirror); vshape(holes(P(10.2, 10.7, 1.12, 2.03), [P(10.23, 10.67, 1.15, 2.0)]), 'x', .1, .03, M.black);
+for (const y of [1.2, 1.5, 1.8]) bx(11.15, 11.6, y, y + .02, .2, .36, M.cream, {s: false});
+// shower: fixed glass panel, glass door hinged at the WC wall and standing open into the shower, drain, rain head
+patch(11.74, 12.7, .12, 1.48, M.grey, .012);
+seg(11.72, .1, 11.72, .85, LY, 2.0, M.glass, .02, {sh: false}); bx(11.71, 11.73, 2.0, 2.03, .1, .85, M.black, {s: false});
+seg(11.76, 1.45, 12.06, .95, LY + .02, 1.98, M.glass, .02, {sh: false}); seg(11.76, 1.45, 12.06, .95, LY + 1.98, .03, M.black, .025, {s: false});
+bx(12.04, 12.24, 0, .014, .43, .63, M.chrome, {s: false}); shower(12.15, .3); bx(12.08, 12.22, 1.0, 1.18, .1, .13, M.chrome, {s: false});
+
+// ---- recess in the front facade below the 2nd-floor drum (outside the curved wall): wedge-shaped shaft by the
+// party wall (plan: diagonal wall with the riser symbol), plaster floor
+m_prism([[12.8, .1], [14.0, .1], [12.8, .31]], 0, LH, M.wall);
+m_floor([[12.8, .31], [14.0, .1], [14.0, 2.4], ...m_arc(12.5, 2.37, 1.5, 88 * DEG, 168 * DEG, 14), [12.8, .96]], M.conc, .008);
+
+lamps([[6.9, 1.6], [6.8, 4.0], [5.5, 1.2], [8.9, 3.45], [12.0, 3.0], [11.3, .9], [10.6, 2.3]], [[7.0, 1.8], [12.0, 3.0]]);
+// ================= 2ND FLOOR (+5.40) =================
+level('F2', 2);
+// helpers for this floor only
+const f2M = {vst: std(0xffffff, {map: tileTex(['#f5f4f1', '#f0efeb', '#f3f2ee'], 12, 4, '#d9d5cf', 2), roughness: .3}), gfl: std(0xb4b1ac, {roughness: .45}),
+  disp: std(0xffffff, {map: cv(64, 96, (g, w, h) => { g.fillStyle = '#e8c98f'; g.fillRect(0, 0, w, h); const c = ['#c0392b', '#2e86c1', '#f1c40f', '#27ae60', '#e67e22', '#8e44ad', '#ecf0f1', '#34495e']; for (let y = 2; y < h - 4; y += 6) for (let x = 2; x < w - 4; x += 8) { g.fillStyle = c[(x * 7 + y * 3) % c.length]; g.fillRect(x, y + 1, 6, 3); } }), emissive: 0x3a2a10, roughness: .4}),
+  wd: std(0xdcd8d2, {roughness: .55}), wdG: std(0x55575a, {roughness: .5}), flute: std(0xffffff, {map: cv(128, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { const gr = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0); gr.addColorStop(0, '#d9d2c8'); gr.addColorStop(.5, '#f6f2ec'); gr.addColorStop(1, '#d4ccc1'); g.fillStyle = gr; g.fillRect(i * 16, 0, 16, h); } }), roughness: .6})};
+function f2_prism(pts, y0, y1, mat, o) { const g = new THREE.ExtrudeGeometry(poly(pts), {depth: y1 - y0, bevelEnabled: false, curveSegments: 1}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o); }
+// concave ceiling coves: along x at the z edges (vaultEdges) and along z at the x edges
+function f2_coveZ(x, z0, z1, r, end) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 20, 1, true, end ? Math.PI / 2 : Math.PI, Math.PI / 2), M.wallD); m.rotation.x = Math.PI / 2; m.position.set(end ? x - r : x + r, LY + LH - r, (z0 + z1) / 2); add(m, {s: false, sh: false}); }
+// a flat panel with a round knob (hidden cupboard door) on a wall face along z
+function f2_knobPanel(x, z0, z1, f) { const d = f === '+x' ? 1 : -1; for (const [a, b, c, e] of [[z0, z1, .12, .14], [z0, z1, 2.18, 2.2], [z0, z0 + .02, .12, 2.2], [z1 - .02, z1, .12, 2.2]]) bx(d > 0 ? x : x - .015, d > 0 ? x + .015 : x, c, e, a, b, M.white, {s: false, sh: false}); const k = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 20), M.white); k.rotation.z = Math.PI / 2; k.position.set(x + d * .02, LY + 1.05, z1 - .12); add(k, {s: false}); }
+// arched infill over a doorway in a wall along z (fills the corners between the lintel line and a round arch)
+function f2_archTop(x, z0, z1, ys, t, mat = M.wall) { const r = (z1 - z0) / 2, s = new THREE.Shape(); s.moveTo(z0, LY + ys); s.lineTo(z0, LY + LH); s.lineTo(z1, LY + LH); s.lineTo(z1, LY + ys); s.absarc((z0 + z1) / 2, LY + ys, r, 0, Math.PI, false); vshape(s, 'z', x + t / 2, t, mat, {}); }
+
+// slab: the S2 hole keeps its rectangle (contract with the mezzanine stair); the WC 03 floor inside the curved wall is
+// laid back over the hole's corner (plan); the light well stays open
+slab(5.4, rectP(0, 14, 0, 4.7), [rectP(3.3, 6.2, 2.45, 4.55), rectP(6.3, 10.3, .12, 1.35)], M.wood);
+slab(5.4, [[3.3, 4.55], [3.45, 4.55], ...circP(4.5, 3.58, 1.05, 12, -Math.PI / 2, -Math.PI), [4.5, 2.53], [4.5, 2.45], [3.3, 2.45]], [], f2M.gfl);
+patch(0, 2.4, .1, 4.6, M.gwood); patch(2.4, 6.25, .1, 1.5, M.gwood); patch(4.6, 6.25, 1.5, 2.55, M.gwood);
+patch(2.44, 3.45, 1.58, 4.57, f2M.gfl); patch(3.45, 4.55, 1.58, 2.55, f2M.gfl);
+patch(7.38, 12.72, 1.38, 4.57, M.herr); patch(10.42, 12.72, .1, 1.28, M.dot, .009); patch(12.82, 13.97, .5, 2.48, M.dot, .009); patch(12.82, 14.0, 2.48, 4.57, M.tile);
+
+// ---------- walls (positions from the plan) ----------
+// bedroom 03 | closet + WC 03 (the 3rd-floor stair's outer edge stops at x 2.55, so this wall stays full height)
+w(2.4, 1.48, 2.4, 4.6);
+// WC 03: doorway from the closet with a sliding leaf parked inside, side wall, wall to the stair hole
+w(2.4, 1.53, 4.6, 1.53, [[.49, 1.29, 0]]); w(4.6, 1.48, 4.6, 2.6); w(4.55, 2.55, 6.25, 2.55);
+rb(3.7, 4.5, .01, 2.08, 1.62, 1.66, M.white, .01, {s: false}); bx(2.89, 4.52, 2.1, 2.13, 1.61, 1.68, M.black, {s: false});
+// WC 03 curved wall against the stair well (low where the upper flight passes), frosted panel between shower and stair
+arcW(4.5, 3.58, 1.05, -Math.PI / 2, -.67 * Math.PI, M.wall, LY, 2.1, .1); arcW(4.5, 3.58, 1.05, -.67 * Math.PI, -Math.PI, M.wall, LY, LH, .1);
+arcW(4.5, 3.58, 1.105, -Math.PI / 2, -Math.PI, f2M.vst, LY, 1.95, .012);
+seg(3.48, 3.58, 3.48, 4.57, LY, 1.85, M.frost, .03); for (const z of [3.6, 4.55]) bx(3.45, 3.51, 0, 1.85, z - .02, z + .02, M.black, {s: false}); bx(3.45, 3.51, 1.82, 1.86, 3.58, 4.57, M.black, {s: false});
+// closet door from the hall: hinged at the far end, opening into the closet
+w(6.25, .1, 6.25, 1.48); w(6.25, 2.55, 6.25, 1.48, [[.1, 1.0, -1]]);
+// hall end: wall with a pill-shaped window onto the light well; rounded corner at the party wall
+vshape(holes(R(6.3, 7.3, 0, LH), [P(6.55, 7.05, .45, 2.35)]), 'x', 1.28, .1, M.wall, {});
+vshape(P(6.55, 7.05, .45, 2.35), 'x', 1.325, .01, M.glass, {s: false, sh: false});
+arcW(6.61, 3.85, .75, 0, Math.PI / 2, M.wall, LY, LH, .1);
+// balustrade wall carried from the stair into the hall, rounded end
+seg(6.2, 3.62, 6.78, 3.62, LY, .95, M.wall, .08); cyl(6.78, 3.62, .04, LY, .95, M.wall, {}, 12);
+// light-well side: closet wall, sliding glass, bedroom wall
+w(7.35, 1.33, 8.0, 1.33); glassW(8.0, 1.33, 8.83, 1.33, .42); w(8.83, 1.33, 10.37, 1.33);
+// master closet | hall: door hinged at the party-wall end, opening into the closet
+w(7.35, 1.33, 7.35, 2.51); w(7.35, 3.47, 7.35, 2.51, [[0, .96, 1]]); vshape(holes(A(2.47, 3.51, 0, 2.62), [A(2.53, 3.45, .02, 2.56)]), 'z', 7.3, .012, M.white, {}); w(7.35, 3.47, 7.35, 4.6);
+// master closet | bedroom 02: partition with an arched opening and two hidden cupboard doors
+w(9.36, 1.33, 9.36, 2.45); w(9.36, 3.45, 9.36, 4.6); f2_archTop(9.36, 2.45, 3.45, 2.0, .1);
+for (const [x, f] of [[9.31, '-x'], [9.41, '+x']]) { f2_knobPanel(x, 1.5, 2.3, f); f2_knobPanel(x, 3.62, 4.42, f); }
+// bedroom 02 | WC 02: sliding door (plan), the leaf parked on the bathroom side over the wall, black track
+vshape(holes(R(.1, 1.33, 0, LH), [A(.6, 1.2, 1.2, 2.3)]), 'z', 10.42, .1, M.wall, {}); vshape(A(.6, 1.2, 1.2, 2.3), 'z', 10.375, .01, M.frost, {s: false, sh: false}); w(12.77, 1.33, 10.37, 1.33, [[.09, .82, 0]]); rb(11.2, 11.97, .01, 2.08, 1.22, 1.26, M.white, .01, {s: false}); bx(11.1, 12.7, 2.1, 2.13, 1.2, 1.28, M.black, {s: false});
+// front: French doors onto the planted balcony, wall between bedroom and shower, the bathroom's front corner
+w(12.77, 1.27, 12.77, 2.49); w(12.77, 4.3, 12.77, 4.6); w(12.77, .1, 12.77, .55);
+seg(12.77, 2.49, 12.77, 4.3, LY, 2.4, M.glass, .02, {sh: false}); seg(12.77, 2.49, 12.77, 4.3, LY + 2.4, LH - 2.4, M.wall, .1);
+for (const z of [2.52, 3.395, 4.27]) bx(12.74, 12.8, 0, 2.4, z - .03, z + .03, M.frameW, {s: false});
+for (const y of [0, .75, 1.55, 2.36]) bx(12.74, 12.8, y, y + .04, 2.49, 4.3, M.frameW, {s: false});
+f2_prism([[12.82, .1], [12.82, .5], [13.31, .5], [14.0, .15], [14.0, .1]], 0, LH, M.wall);
+// shower: the curved front wall of the bathroom, tiled inside; sliding glass onto the balcony
+arcW(11.03, 2.3, 2.92, 86.7 * DEG, 128.8 * DEG, M.wall, LY, LH, .11); arcW(11.03, 2.3, 2.855, 87.5 * DEG, 128 * DEG, f2M.vst, LY, 2.3, .012);
+glassW(12.82, 2.48, 13.97, 2.48, .6);
+// balcony: curved fin by the party wall
+seg(12.82, 4.4, 13.1, 4.39, LY, LH, M.wall, .1); seg(13.1, 4.39, 13.4, 4.47, LY, LH, M.wall, .1); seg(13.4, 4.47, 13.72, 4.62, LY, LH, M.wall, .1);
+
+// ---------- stair to the 3rd floor (S3), as the 2nd- and 3rd-floor plans draw it: 8 treads up the hall flight, then
+// 9 winders round (4.45, 2.6) (inner edge r 1.0, outer 1.9) over WC 03, arriving at z 2.6 between x 2.55 and 3.45;
+// the winders' soffit is the curved ceiling over the WC 03 shower (renders p46-47)
+stair([{a: [6.2, 4.05], b: [4.45, 4.05], n: 8}, {c: [4.45, 2.6], r: 1.45, a0: 0, a1: -Math.PI / 2, n: 9}], .9, 5.4, 3.0 / 17, 17, 'l', {solid: true, wall: 'r', slat: 'r', foot: .3});
+
+// ---------- bedroom 03: graphite greys, low grey bed against the back wall, grey desk with a white return ----------
+skin(.1, 2.35, 4.55, 4.6, LH, M.g1); skin(.1, 2.35, .1, .15, LH, M.g1);
+skin(2.32, 2.35, 1.48, 4.55, LH, M.g1);
+skin(.1, .12, .15, 4.55, .85, M.dark);
+bed2(.1, 2.33, 2.93, 4.55, '-x', M.g2, M.g3, .85);
+// desk (plan): grey top on a white frame along z, grey pedestal, white return toward the back wall
+rb(1.04, 1.54, .72, .8, .12, 1.68, M.g3, .015); bx(1.06, 1.52, .69, .72, .14, 1.66, M.white); bx(1.06, 1.52, 0, .69, .14, .18, M.white);
+rb(1.08, 1.5, 0, .69, 1.2, 1.64, M.g2, .015); rb(.12, 1.04, .7, .74, 1.16, 1.68, M.white, .01); bx(.12, .15, 0, .7, 1.16, 1.68, M.white);
+chair(.62, .72, '+x', M.dark); monitor(1.4, .9, '-x');
+// pegboard in a lit recess on the party wall, open grey shelves beside it
+skin(.55, 1.85, .15, .17, 1.15, M.peg, 1.0); bx(.55, 1.85, 2.15, 2.18, .15, .3, M.g1, {s: false}); bx(.6, 1.8, 2.13, 2.15, .16, .2, M.led, {s: false, sh: false});
+for (const [x, y, c] of [[.75, 1.75, M.white], [1.05, 1.45, M.dark], [1.35, 1.85, M.white], [1.65, 1.5, M.red]]) rb(x - .07, x + .07, y, y + .14, .17, .25, c, .03, {s: false});
+bx(1.9, 2.3, 0, 2.3, .15, .17, M.g2, {s: false}); for (const y of [.4, .85, 1.3, 1.75, 2.2]) bx(1.9, 2.3, y, y + .03, .15, .45, M.g2, {s: false});
+bx(.95, 1.65, 1.15, 2.05, 4.51, 4.55, M.black); bx(1.0, 1.6, 1.2, 2.0, 4.5, 4.51, f2M.disp, {s: false, sh: false});
+// roman blind over the back window
+bx(.12, .2, 2.25, 2.55, 1.7, 2.92, M.g3, {s: false});
+
+// ---------- WC 03: white grid tiles, curved shower wall, black vanity ----------
+skin(2.44, 2.47, 1.58, 4.57, 2.4, f2M.vst); skin(2.44, 3.45, 4.54, 4.57, 2.4, f2M.vst); skin(4.52, 4.55, 1.58, 2.5, 2.3, f2M.vst); skin(2.44, 2.89, 1.58, 1.61, 2.1, f2M.vst); skin(3.69, 4.55, 1.58, 1.61, 2.1, f2M.vst);
+// render: a curved ceiling over the shower where it meets the party wall and the bedroom wall
+{ const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 1.0, 16, 1, true, 0, Math.PI / 2), M.wallD); m.rotation.z = Math.PI / 2; m.position.set(2.95, LY + LH - .35, 4.57 - .35); add(m, {s: false, sh: false}); }
+f2_coveZ(2.44, 3.75, 4.57, .35, false);
+// vanity along the bedroom wall, basin and tap, mirror; shower kerb, open glass door, drain, head on the party wall
+rb(2.44, 2.84, .3, .8, 1.6, 3.03, M.dark, .02); rb(2.43, 2.86, .8, .83, 1.59, 3.04, M.dark, .01);
+rb(2.52, 2.9, .83, .95, 1.83, 2.35, M.dark, .05); bx(2.47, 2.86, .45, .6, 2.45, 2.95, M.black); for (const y of [1.3, 1.6]) bx(2.47, 2.68, y, y + .025, 2.5, 3.0, M.black, {s: false}); cyl(2.48, 2.09, .012, LY + .83, .22, M.chrome, {s: false}, 8);
+bx(2.44, 2.47, 1.05, 1.85, 1.75, 2.45, M.mirror, {s: false}); bx(2.44, 2.48, 1.85, 1.88, 1.73, 2.47, M.black, {s: false});
+bx(2.44, 3.45, 0, .04, 3.03, 3.07, M.white, {s: false}); seg(3.45, 3.06, 2.93, 3.37, LY + .04, 1.9, M.glass, .015, {sh: false});
+patch(2.84, 3.0, 3.98, 4.14, M.black, .01); shower(2.92, 4.3);
+toilet(4.17, 2.05, '-x');
+
+// ---------- closet: flush wardrobes along the party wall round a service shaft, shelf unit by the door ----------
+wardrobe(3.05, 3.69, .1, .64, 2.75, f2M.wd, '+z', 1.0, 0);
+rb(2.45, 3.05, 0, 2.75, .1, .64, f2M.wdG, .015); bx(2.72, 3.0, .95, 2.2, .14, .645, M.oak, {s: false}); for (const y of [1.25, 1.55, 1.85]) bx(2.72, 3.0, y, y + .02, .14, .6, M.black, {s: false}); bx(2.5, 2.7, .3, .32, .64, .75, M.black, {s: false}); wardrobe(4.42, 6.2, .1, .64, 2.75, f2M.wd, '+z', 1.0, 0);
+bx(3.69, 4.42, 0, LH, .1, .44, M.wall); wardrobe(3.69, 4.42, .44, .64, 2.75, f2M.wd, '+z', 1.0, 0);
+wardrobe(4.65, 5.03, 1.6, 2.5, 2.75, f2M.wd, '+x', 1.0, 0);
+
+// ---------- master closet: wardrobes either side of the door, desk with shelves at the party wall,
+// dressing table with an oval mirror in front of the light-well window ----------
+wardrobe(7.4, 8.0, 3.5, 4.57, 2.75, M.cream, '+x', 1.0, 0); wardrobe(7.4, 8.0, 1.38, 2.45, 2.75, M.cream, '+x', 1.0, 0);
+skin(8.0, 9.31, 4.55, 4.57, LH - .3, f2M.flute); rb(8.1, 9.2, .72, .76, 4.12, 4.57, M.cream, .03); bx(8.15, 8.19, 0, .72, 4.2, 4.55, M.cream); bx(9.11, 9.15, 0, .72, 4.2, 4.55, M.cream);
+for (const y of [1.35, 1.7, 2.05]) bx(8.35, 8.95, y, y + .03, 4.37, 4.55, M.cream, {s: false});
+chair(8.65, 3.92, '+z', M.boucle);
+sector(8.42, 1.38, 0, .42, -Math.PI / 2, Math.PI / 2, .72, .76, M.cream); cyl(8.42, 1.6, .03, LY, .72, M.black, {s: false}, 8);
+{ const m = new THREE.Mesh(new THREE.CircleGeometry(.3, 32), M.mirror); m.scale.set(1, 1.35, 1); m.position.set(8.42, LY + 1.62, 1.56); add(m, {s: false}); const r = new THREE.Mesh(new THREE.TorusGeometry(.3, .012, 6, 40), M.brass); r.scale.set(1, 1.35, 1); r.position.copy(m.position); add(r, {s: false}); }
+chair(8.42, 2.05, '-z', M.boucle);
+skin(8.83, 8.87, 1.38, 1.95, LH - .1, f2M.flute); skin(7.98, 8.02, 1.38, 1.95, LH - .1, f2M.flute);
+
+// ---------- master bedroom 02: white wall mouldings, dark herringbone, vaulted edges, wing bed, wave nightstand ----------
+vaultEdges(9.41, 12.72, 1.38, 4.6, .45); f2_coveZ(9.41, 1.38, 4.6, .45, false); f2_coveZ(12.72, 1.38, 4.6, .45, true);
+for (const [a, b] of [[9.5, 9.95], [10.1, 11.8]]) { mould(a, b, .25, 1.0, 1.4); mould(a, b, 1.1, LH - .6, 1.4); }
+// the bed's head is on the WC 02 wall (plan); the TV wall faces it from the party wall
+bed2(10.05, 11.86, 1.4, 3.44, '-z', M.boucle, M.linen, 1.25);
+for (const s of [-1, 1]) obox(10.955 + s * .93, 1.43, '+z', 0, .35, -.08, .08, .3, 1.15, M.boucle, .05);
+standW(9.65, 1.72); lampT(9.65, 1.72, .6);
+// TV wall: built-out white panel between two round pilasters, recessed niche with an oak shelf, TV
+bx(10.15, 12.35, 0, .38, 4.2, 4.57, M.white); bx(10.15, 12.35, .38, .62, 4.5, 4.57, M.white); bx(10.15, 12.35, .62, 2.25, 4.2, 4.57, M.white);
+bx(10.2, 12.3, .38, .41, 4.24, 4.5, M.oak, {s: false}); bx(10.8, 11.7, .41, .48, 4.3, 4.4, M.black, {s: false});
+bx(10.55, 11.95, 1.05, 1.85, 4.17, 4.2, M.screen, {s: false});
+for (const x of [10.0, 12.5]) cyl(x, 4.38, .2, LY, 2.25, M.white, {}, 20);
+for (const [x0, x1, z0, z1] of [[9.41, 12.72, 4.58, 4.6], [9.41, 12.72, 1.38, 1.4], [9.41, 9.43, 1.38, 4.6], [12.7, 12.72, 1.38, 4.6]]) skin(x0, x1, z0, z1, .13, f2M.flute, LH - .58);
+for (const [x, z, a] of [[9.72, 4.18, 'z'], [12.6, 1.43, 'x']]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.lamp); l.rotation.x = Math.PI / 2; l.position.set(x, LY + 1.6, z); add(l, {s: false, sh: false}); }
+chair(12.3, 3.92, '+z', M.boucle);
+// roman blinds over the French doors, arched niche with a wall light beside them
+for (const [z0, z1] of [[2.55, 3.37], [3.42, 4.25]]) { bx(12.62, 12.72, 2.0, 2.4, z0, z1, M.linen, {s: false}); for (const y of [2.05, 2.15, 2.25]) bx(12.61, 12.63, y, y + .02, z0, z1, M.white, {s: false}); }
+vshape(holes(R(1.6, 2.35, 0, 2.3), [A(1.68, 2.27, .1, 2.2)]), 'z', 12.72, .02, M.white, {});
+cyl(12.69, 1.975, .07, LY + 1.55, .03, M.lamp, {s: false, sh: false}, 16);
+
+// ---------- planted balcony: curved low planter wall, tree and palm ----------
+{ const pl = [[12.82, 2.5], ...circP(12.63, 2.52, 1.31, 14, 92 * DEG, 8.1 * DEG), [12.82, 3.82]];
+  arcW(12.63, 2.52, 1.34, 8.1 * DEG, 92 * DEG, M.wall, LY, .55, .07); f2_prism(pl, 0, .45, M.plaster); f2_prism(pl, .45, .47, M.soil, {s: false}); }
+tree(13.32, 2.89, LY + .47, 2.4); plant(13.1, 3.45, LY + .47, .9); plant(13.75, 2.75, LY + .47, .7);
+
+// ---------- WC 02: long white vanity with a mother-of-pearl front, LED mirror, octagon-dot floor; shower in the
+// curved front bay with the mixer on the side wall ----------
+skin(10.42, 12.72, .1, .14, 2.3, M.grid);
+rb(10.42, 12.72, .78, .86, .12, .47, M.white, .02); skin(10.45, 12.7, .45, .47, .2, M.mop, .58); bx(10.45, 12.7, .25, .28, .14, .45, M.white, {s: false});
+rb(11.66, 12.14, .86, .96, .16, .5, M.white, .06); cyl(11.9, .17, .012, LY + .86, .22, M.chrome, {s: false}, 8);
+bx(10.8, 12.34, 1.05, 2.3, .12, .14, M.mirror, {s: false}); bx(10.8, 12.34, 2.3, 2.33, .12, .2, M.led, {s: false, sh: false});
+toilet(10.8, .92, '+x');
+for (const [a, b] of [[10.45, 10.78], [12.36, 12.69]]) { bx(a, b, .86, 2.5, .12, .14, M.white, {s: false}); for (const y of [.86, 1.25, 1.65, 2.05, 2.46]) bx(a, b, y, y + .04, .12, .45, M.white, {s: false}); bx(a, a + .03, .86, 2.5, .12, .45, M.white, {s: false}); bx(b - .03, b, .86, 2.5, .12, .45, M.white, {s: false}); }
+seg(12.77, .57, 12.77, 1.25, LY, 2.0, M.glass, .015, {sh: false}); bx(12.74, 12.8, .9, 1.4, 1.1, 1.13, M.chrome, {s: false});
+skin(12.82, 12.85, .55, 2.45, 2.3, f2M.vst); bx(12.82, 12.86, 1.0, 1.15, 1.83, 1.97, M.chrome, {s: false}); shower(13.1, 1.9); patch(13.22, 13.4, 1.81, 2.0, M.black, .012);
+
+lamps([[1.2, 3.7], [.9, 1.0], [3.4, 2.0], [3.2, 1.0], [5.2, 1.0], [5.4, 2.0], [6.8, 2.9], [6.8, 1.9], [8.6, 2.9], [11.0, 2.6], [11.5, .75], [13.2, 1.4], [13.4, 3.9]], [[1.2, 2.6], [11.0, 2.6], [6.8, 2.6, 2]]);
+// ================= 3RD FLOOR (+8.40) =================
+level('F3', 3);
+// f3 helpers: an extruded floor-plan outline (solid fills behind curved walls, counters); a white-framed glass sliding
+// leaf with a 3 x 5 grid; a cove fillet where a round wall meets the ceiling; a wall piece along z with an arched hole
+function f3_fill(pts, y0, y1, mat = M.wall, o) { const g = new THREE.ExtrudeGeometry(poly(pts), {depth: y1 - y0, bevelEnabled: false, curveSegments: 1}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o); }
+function f3_slide(x0, x1, z, h = 2.1) {
+  seg(x0, z, x1, z, LY + .02, h - .02, M.glass, .012, {sh: false});
+  const fr = (a, b, y0, y1) => bx(a, b, y0, y1, z - .022, z + .022, M.white, {s: false});
+  fr(x0, x0 + .045, .02, h); fr(x1 - .045, x1, .02, h); fr(x0, x1, .02, .11); fr(x0, x1, h - .045, h);
+  for (let i = 1; i < 3; i++) { const x = x0 + (x1 - x0) * i / 3; fr(x - .012, x + .012, .11, h - .045); }
+  for (let j = 1; j < 5; j++) { const y = .11 + (h - .155) * j / 5; fr(x0 + .045, x1 - .045, y - .012, y + .012); }
+}
+const f3M = {cove: std(0xf7f4ef, {side: THREE.DoubleSide}), basin: std(0xe4e1dc, {roughness: .3})};
+function f3_cove(cx, cz, R, a0, a1, f = .45) {
+  const pts = []; for (let i = 0; i <= 8; i++) { const p = i / 8 * Math.PI / 2; pts.push(new THREE.Vector2(R - f + f * Math.cos(p), LH - f + f * Math.sin(p))); }
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, Math.max(8, Math.ceil(Math.abs(a1 - a0) * R / .12)), a0, a1 - a0), f3M.cove);
+  m.position.set(cx, LY, cz); return add(m, {s: false, sh: false});
+}
+function f3_archZ(x, z0, z1, a0, a1, top, t = .1, mat = M.wall) { vshape(holes(R(z0, z1, 0, LH), [A(a0, a1, 0, top)]), 'z', x + t / 2, t, mat, {}); }
+// S3 arrives from the 2nd floor. Both plans draw its turn as winders round (4.45, 2.6), r 1.0-1.9, landing at z 2.6;
+// set f3_S3plan = true once the 2nd floor's S3 is rebuilt that way (the hole and guards below follow the flag)
+const f3_S3plan = true;
+const s3Hole = f3_S3plan ? [[6.2, 4.55], [4.45, 4.55], ...circP(4.45, 2.6, 1.95, 12, 0, -Math.PI / 2).slice(1), [2.5, 2.6], [3.45, 2.6], ...circP(4.45, 2.6, 1.0, 10, -Math.PI / 2, 0).slice(1), [4.45, 3.6], [6.2, 3.6]]
+  : [[6.2, 4.55], [3.7, 4.55], ...circP(3.7, 3.05, 1.5, 10, 0, -Math.PI / 2).slice(1), [2.2, 3.05], [2.2, 2.55], [3.15, 2.55], [3.15, 3.05], ...circP(3.7, 3.05, .55, 8, -Math.PI / 2, 0).slice(1), [3.7, 3.6], [6.2, 3.6]];
+// the plan's dashed quarter at the front: an opening onto the planted light well (the tree grows up through it)
+const f3Void = [[12.82, 2.62], ...circP(12.82, 2.62, 1.17, 12, 0, Math.PI / 2), [13.99, 2.62]];
+slab(8.4, rectP(0, 14, 0, 4.7), [s3Hole, rectP(6.3, 10.3, .12, 1.35), f3Void], M.wood);
+patch(10.45, 12.75, .1, 1.4, M.tile);
+if (f3_S3plan) { parapet(4.45, 3.6, 6.15, 3.6); arcW(4.45, 2.6, 1.0, -Math.PI / 2, 0, M.wall, LY, 1.0, .08); arcW(4.45, 2.6, 1.97, -Math.PI / 2, 0, M.wall, LY - .15, LH + .15, .1); }
+else { parapet(3.7, 3.6, 6.15, 3.6); arcW(3.7, 3.05, .55, -Math.PI / 2, 0, M.wall, LY, 1.0, .08); parapet(3.15, 2.6, 3.15, 3.05);
+  arcW(3.7, 3.05, 1.52, -Math.PI / 2, 0, M.wall, LY - .15, LH + .15, .1); } // curved wall outside the arriving flight's turn
+// laundry | hall (plan): plaster under the stair's flight, then glass-grid sliding doors from the spine to the study wall
+w(0, 1.4, .28, 1.4); seg(.28, 1.4, 1.2, 1.4, LY, 1.72, M.wall, .1);
+seg(1.31, 1.4, 2.23, 1.4, LY + 2.12, .16, M.wall, .1); seg(2.23, 1.4, 3.7, 1.4, LY + 2.12, LH - 2.12, M.wall, .1);
+bx(1.31, 3.7, 2.1, 2.12, 1.36, 1.44, M.white, {s: false});
+f3_slide(1.33, 2.53, 1.37); f3_slide(1.42, 2.62, 1.43); bx(2.56, 2.58, .9, 1.2, 1.445, 1.46, M.black, {s: false, sh: false});
+// study | hall + laundry: the study door (plan: hinged at the stair end, opening into the study) between plain wall runs
+w(3.8, .1, 3.8, 1.42); w(3.8, 2.4, 3.8, 2.55); w(3.8, 2.55, 6.25, 2.55);
+// bedroom 04 walls (plan): solid wall to the stair hall (the room is entered through the study), a rounded corner
+// between the party wall and the closet wall, an arched opening into the closet, a glass sliding wall onto the light well
+w(6.25, 2.55, 6.25, 4.6); arcW(7.93, 3.42, 1.13, 0, Math.PI / 2);
+w(9.06, 1.42, 9.06, 2.29); f3_archZ(9.06, 2.29, 3.42, 2.29, 3.42, 2.5); w(9.06, 3.42, 9.06, 4.6);
+seg(6.3, 1.42, 9.0, 1.42, LY + 2.4, LH - 2.4, M.wall, .12); bx(6.3, 9.0, 2.37, 2.4, 1.36, 1.48, M.white, {s: false});
+for (const [x0, x1, z] of [[6.33, 7.7, 1.39], [7.62, 8.99, 1.45]]) { seg(x0, z, x1, z, LY + .02, 2.36, M.glass, .012, {sh: false});
+  for (const [a, b, y0, y1] of [[x0, x0 + .05, 0, 2.38], [x1 - .05, x1, 0, 2.38], [x0, x1, 0, .06], [x0, x1, 2.33, 2.38]]) bx(a, b, y0, y1, z - .025, z + .025, M.white, {s: false}); }
+bx(8.88, 8.9, .9, 1.25, 1.475, 1.49, M.black, {s: false, sh: false});
+// closet | light well, then the WC 04 walls: window onto the light well, closet wall, door from the closet (hinged at
+// the closet's end, opening into the WC), the front wall with a narrow door out to the loggia
+w(9.06, 1.42, 10.4, 1.42); w(10.4, .1, 10.4, .5); win(10.4, .5, 10.4, 1.25, .95, 2.1); w(10.4, 1.25, 10.4, 1.53);
+w(10.35, 1.53, 11.5, 1.53); w(11.5, 1.53, 11.5, 2.6); vshape(holes(R(11.45, 12.45, 0, LH), [A(11.6, 12.35, 0, 2.3)]), 'x', 2.55, .1, M.wall, {}); w(12.45, 2.6, 13.82, 2.6);
+vshape(holes(A(1.78, 2.52, 0, 2.26), [P(1.98, 2.32, .55, 2.0)]), 'z', 11.67, .04, M.white, {}); vshape(P(1.98, 2.32, .55, 2.0), 'z', 11.652, .01, M.frost);
+seg(11.6, 1.84, 11.74, 1.84, LY + 1.02, .02, M.black, .02, {s: false, sh: false}); arcW(12.46, 2.6, 1.36, Math.PI / 2, Math.PI);
+w(12.5, .1, 12.5, 1.25, [[.41, 1.05, -1, M.bronze]]); w(12.5, 1.25, 12.5, 1.32);
+// stair to the 4th floor, as both plans draw it: up the right-hand flight, a half turn at the back, down along the back
+// wall, a second half turn above the laundry and up again to the 4th-floor hall (16 oak steps + the floor = 17 risers)
+stair([{a: [1.77, 2.59], b: [1.77, 3.53], n: 2}, {c: [1.255, 3.53], r: .515, a0: Math.PI / 2, a1: -Math.PI / 2, n: 2},
+  {a: [.74, 3.53], b: [.74, 1.2], n: 8}, {c: [1.255, 1.2], r: .515, a0: -Math.PI / 2, a1: -1.5 * Math.PI, n: 2},
+  {a: [1.77, 1.2], b: [1.77, 1.97], n: 2}], .92, 8.4, 3.0 / 17, 16, 'r', {solid: true, slat: 'l', arrive: 11.4, foot: .3});
+// spine wall between the flights, rounded at both ends; on the 4th floor it is the guard beside the hole
+bx(1.2, 1.31, 0, 3.95, 1.2, 3.06, M.wall); bx(1.2, 1.31, 0, LH, 3.06, 3.53, M.wall);
+cyl(1.255, 1.2, .055, LY, 3.95, M.wall, {}, 16); cyl(1.255, 3.53, .055, LY, LH, M.wall, {}, 16); cap([[1.255, 1.2], [1.255, 3.06]], LY + 3.95, .055);
+arcW(1.255, 3.53, 1.08, Math.PI / 2, -Math.PI / 2, M.wall, LY, LH, .1); // curved wall round the back turn
+// laundry (plan + renders 59-62): white base units and the sink by the back window, washer + dryer under one counter,
+// a tall cabinet at the hall end (the plan's crossed box), zellige up to the stair soffit, oak open shelves under the
+// stair on the hall wall, black hanging rail over the machines
+wardrobe(.12, 1.76, .12, .7, .86, M.white, '+z', .7, 0); rb(.1, 3.0, .86, .9, .1, .72, M.white, .008);
+bx(.55, 1.05, .87, .905, .2, .6, f3M.basin, {s: false, sh: false});
+cyl(.8, .16, .014, LY + .9, .32, M.chrome, {s: false}, 8); seg(.8, .16, .8, .36, LY + 1.2, .025, M.chrome, .025, {s: false, sh: false}); cyl(.8, .36, .012, LY + 1.12, .09, M.chrome, {s: false}, 8);
+for (const x of [2.08, 2.7]) { rb(x - .3, x + .3, 0, .85, .12, .7, M.white, .03); bx(x - .27, x - .12, .73, .8, .7, .705, M.screen, {s: false, sh: false});
+  const d = new THREE.Mesh(new THREE.TorusGeometry(.22, .035, 10, 28), M.chrome); d.position.set(x, LY + .42, .71); add(d, {s: false});
+  const gl = new THREE.Mesh(new THREE.CircleGeometry(.21, 24), M.screen); gl.position.set(x, LY + .42, .705); add(gl, {s: false, sh: false}); }
+wardrobe(3.0, 3.7, .1, .76, LH - .02, M.white, '-x', 1.0, 0);
+skin(.12, 2.25, .1, .12, 1.12, M.zel, .9); skin(2.25, 3.0, .1, .12, LH - .9, M.zel, .9);
+bx(1.88, 2.97, 1.76, 1.79, .44, .47, M.black, {s: false}); bx(1.88, 1.91, 1.76, 2.05, .44, .47, M.black, {s: false}); bx(2.97, 3.0, 1.76, 1.79, .1, .47, M.black, {s: false});
+for (const x of [2.25, 2.5]) rb(x - .2, x + .2, 1.05, 1.75, .44, .47, M.linen, .02, {s: false});
+bx(.12, .14, 0, 1.68, 1.02, 1.35, M.oak); bx(.58, .6, 0, 1.68, 1.02, 1.35, M.oak); rb(.6, 1.18, 0, 1.68, 1.02, 1.35, M.oak, .01);
+for (const y of [0, .42, .84, 1.26, 1.66]) bx(.14, .58, y, y + .02, 1.04, 1.35, M.oak, {s: false});
+cyl(.32, 1.18, .05, LY + .86, .14, M.potT, {s: false}, 12); rb(.22, .5, 1.28, 1.36, 1.1, 1.3, M.linen, .03, {s: false});
+// study (plan + renders 63-65): a round-ended room (half circle on the party-wall side, plaster filled behind it), the
+// arched blush door from the hall parked open against the north wall, an arched opening into bedroom 04, blush
+// V-groove wainscot with a white cap all round the curve, three curved floating shelves, a cove where the curve meets
+// the ceiling, white sit-stand desk, sage chair facing it from the curve side, screen facing the chair
+{ const cx = 5.08, cz = 1.37, r = 1.2, arc = (a0, a1, n = 12) => Array.from({length: n + 1}, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.sin(a), cz + r * Math.cos(a)]; });
+  f3_fill([[3.8, cz], ...arc(1.5 * Math.PI, Math.PI), [cx, .1], [3.8, .1]], 0, LH);
+  f3_fill([[cx, .1], ...arc(Math.PI, Math.PI / 2), [6.3, cz], [6.3, .1]], 0, LH);
+  sector(cx, cz, r - .02, r, Math.PI / 2, 1.5 * Math.PI, 0, 1.0, M.vg, {s: false}); sector(cx, cz, r - .045, r, Math.PI / 2, 1.5 * Math.PI, 1.0, 1.03, M.white, {s: false});
+  sector(cx, cz, r - .03, r, Math.PI / 2, 1.5 * Math.PI, 0, .08, M.skirt, {s: false, sh: false});
+  for (const y of [1.4, 1.75, 2.1]) sector(cx, cz, r - .22, r, Math.PI + .5, 1.5 * Math.PI - .02, y, y + .035, M.white, {s: false});
+  cyl(cx - r * .78, cz - r * .52, .05, LY + 1.785, .14, M.cream, {s: false}, 12); cyl(cx - r * .86, cz - r * .38, .035, LY + 1.035, .1, M.cream, {s: false}, 10);
+  f3_cove(cx, cz, r, Math.PI / 2, 1.5 * Math.PI, .4);
+  skin(4.75, 6.2, 2.47, 2.5, 1.0, M.vg); bx(4.75, 6.2, 1.0, 1.03, 2.455, 2.5, M.white, {s: false}); }
+f3_archZ(3.8, 1.42, 2.4, 1.5, 2.36, 2.3); vshape(A(3.86, 4.66, 0, 2.27), 'x', 2.29, .04, M.blush, {});
+seg(4.55, 2.26, 4.55, 2.37, LY + 1.02, .02, M.black, .02, {s: false, sh: false});
+f3_archZ(6.25, 1.37, 2.55, 1.46, 2.3, 2.35);
+rb(4.47, 5.67, .72, .75, .85, 1.47, M.white, .01);
+for (const x of [4.58, 5.56]) { bx(x - .025, x + .025, 0, .72, 1.13, 1.19, M.white); bx(x - .03, x + .03, 0, .03, .9, 1.42, M.white); }
+chair(5.07, .55, '+z', M.sage); monitor(5.07, 1.32, '-z'); bx(4.78, 5.36, .95, 1.29, 1.33, 1.345, M.chrome, {s: false, sh: false});
+// bedroom 04: arched headboard niche, rounded boucle bed, cloud pendant
+vshape(A(6.33, 7.93, 0, 2.5), 'x', 4.53, .02, M.blush); skin(6.36, 7.9, 4.49, 4.53, 1.05, M.vg);
+vshape(holes(A(6.3, 8.0, 0, 2.57), [A(6.33, 7.93, 0, 2.5)]), 'x', 4.51, .04, M.pinkW);
+bed2(6.35, 7.91, 2.5, 4.5, '+z', M.boucle, M.blush, 1.0);
+cloud(7.13, 3.45, LY + 2.25);
+vshape(holes(A(2.7, 4.3, .02, 2.42), [A(2.74, 4.26, .04, 2.38)]), 'z', 6.32, .02, M.white); skin(6.3, 6.31, 2.74, 4.26, 1.0, M.vg, .05);
+for (const y of [1.2, 1.5]) bx(6.3, 6.45, y, y + .025, 2.78, 4.22, M.white, {s: false}); cyl(6.38, 3.1, .04, LY + 1.525, .12, M.cream, {s: false}, 10);
+standA(8.13, 4.35, '-z'); lampT(8.13, 4.16, .58);
+// closet (plan + renders 70-72): blush shaker wardrobes on both long walls, a wall fin, the sage settee in the corner
+// by the arched glazed wall onto the loggia, cloud pendant over the middle (the plan's circle)
+wardrobeShaker(10.15, 12.45, 3.93, 4.55, 2.45, M.pinkW, '-z');
+vshape(P(9.35, 9.95, .15, 2.2), 'x', 4.58, .015, M.mirror); vshape(holes(P(9.31, 9.99, .11, 2.24), [P(9.35, 9.95, .15, 2.2)]), 'x', 4.575, .025, M.pinkW);
+rb(9.75, 10.8, 0, .42, 1.6, 2.1, M.sage, .08); rb(9.75, 10.8, .42, .78, 1.58, 1.72, M.sage, .06);
+for (const [x, c] of [[9.95, M.pinkW], [10.55, M.blush]]) rb(x - .14, x + .14, .42, .66, 1.72, 1.86, c, .07, {s: false});
+vshape(holes(R(10.85, 11.5, 0, LH), [A(10.95, 11.4, 0, 2.3)]), 'x', 2.5, .1, M.wall, {}); bx(10.85, 11.5, 0, LH, 1.58, 1.6, M.blush, {s: false});
+for (const x of [10.85, 11.42]) bx(x, x + .08, 0, LH, 1.58, 2.5, M.wall);
+rb(10.95, 11.4, 0, .8, 1.62, 2.12, M.blush, .02); for (let x = 10.99; x < 11.38; x += .04) bx(x - .005, x + .005, .05, .78, 2.12, 2.125, M.pinkW, {s: false, sh: false});
+bx(10.95, 11.4, 1.85, 1.87, 1.85, 1.87, M.chrome, {s: false}); rb(11.07, 11.27, 1.15, 1.82, 1.8, 1.92, M.linen, .03, {s: false});
+f3_archZ(12.58, 2.6, 4.6, 2.72, 4.3, 2.6); vshape(A(2.72, 4.3, 0, 2.6), 'z', 12.585, .012, M.glass, {sh: false});
+vshape(holes(A(2.72, 4.3, 0, 2.6), [A(2.77, 4.25, .05, 2.55)]), 'z', 12.6, .05, M.white);
+bx(12.555, 12.6, 0, 2.6, 3.49, 3.53, M.white, {s: false}); for (const y of [.9, 1.81]) bx(12.555, 12.6, y - .02, y + .02, 2.75, 4.27, M.white, {s: false});
+curtain(12.48, 2.75, 3.15, .05, LH - .1); curtain(12.48, 3.9, 4.3, .05, LH - .1); cloud(10.27, 3.11, LY + 2.25);
+curtain(1.52, 8.05, 8.95, .05, 2.3, 'x');
+// WC 04 (plan + renders 73-75): pink vertical tiles, a long mint vanity on the party wall with the basin at the far
+// end, the toilet in front of the window onto the light well, a D-shaped shower in a curved tiled wall with a glass
+// front and an open glass door, a narrow door out to the loggia
+patch(10.45, 12.45, .1, 1.53, M.tile); patch(11.55, 12.45, 1.53, 2.55, M.tile);
+skin(10.45, 12.45, .1, .13, 2.3, M.pinkV); for (const [z0, z1, h] of [[.13, .5, 2.3], [.5, 1.25, .95], [1.25, 1.48, 2.3]]) skin(10.45, 10.48, z0, z1, h, M.pinkV);
+f3_fill([[11.200, 0.120], [12.420, 0.120], [12.420, 0.270], [12.410, 0.342], [12.382, 0.410], [12.338, 0.468], [12.280, 0.512], [12.212, 0.540], [12.140, 0.550], [11.200, 0.550]], .08, .82, M.mint); f3_fill([[11.180, 0.100], [12.440, 0.100], [12.440, 0.270], [12.430, 0.348], [12.400, 0.420], [12.352, 0.482], [12.290, 0.530], [12.218, 0.560], [12.140, 0.570], [11.180, 0.570]], .82, .86, M.cream);
+for (const x of [11.6, 12.0]) bx(x - .003, x + .003, .12, .78, .55, .554, M.grey, {s: false, sh: false});
+bx(11.55, 12.1, .845, .868, .2, .46, f3M.basin, {s: false, sh: false}); seg(11.82, .13, 11.82, .26, LY + 1.02, .022, M.chrome, .022, {s: false, sh: false});
+bx(11.5, 12.1, 1.05, 2.05, .13, .15, M.mirror, {s: false}); bx(11.2, 12.42, LH - .22, LH, .58, .62, M.wall, {s: false}); bx(11.2, 12.42, LH - .012, LH - .005, .13, .58, M.led, {s: false, sh: false});
+for (const [x0, x1] of [[11.22, 11.47], [12.13, 12.38]]) { vshape(holes(R(x0, x1, 1.0, 2.3), [A(x0 + .02, x1 - .02, 1.0, 2.28)]), 'x', .12, .2, M.white); bx(x0, x1, 1.0, 2.28, .12, .13, M.pinkW, {s: false});
+  for (const y of [1.0, 1.4, 1.8]) bx(x0 + .02, x1 - .02, y, y + .02, .13, .32, M.white, {s: false}); cyl((x0 + x1) / 2, .22, .035, LY + 1.42, .12, M.white, {s: false}, 10); }
+skin(10.45, 11.45, 1.48, 1.5, 2.3, M.pinkV); skin(11.55, 11.58, 1.55, 2.5, 2.3, M.pinkV);
+toilet(10.8, .93, '+x');
+sector(12.46, 2.6, 0, 1.31, Math.PI / 2, Math.PI, 0, .012, M.grid, {s: false, sh: false}); sector(12.46, 2.6, 1.29, 1.31, Math.PI / 2, Math.PI, 0, 2.3, M.grid, {s: false, sh: false});
+seg(12.5, 1.32, 12.5, 2.0, LY, 2.0, M.glass, .012, {sh: false}); seg(12.52, 2.0, 12.98, 2.32, LY, 2.0, M.glass, .012, {sh: false});
+for (const [a, b] of [[1.32, 1.34], [1.98, 2.0]]) bx(12.49, 12.51, 0, 2.0, a, b, M.chrome, {s: false, sh: false});
+bx(12.85, 12.97, .012, .016, 1.94, 2.06, M.chrome, {s: false, sh: false}); shower(13.0, 1.95); cyl(13.3, 1.72, .03, LY + 1.0, .12, M.chrome, {s: false}, 10);
+// loggia between the closet / WC and the front: tiled floor, a planter on the party wall with a curved end, a wedge
+// planter on the other party wall
+patch(12.55, 14.0, .1, 2.62, M.tile, .004); patch(12.55, 12.82, 2.62, 4.6, M.tile, .004);
+for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI / 2; cyl(12.82 + 1.2 * Math.sin(a), 2.62 + 1.2 * Math.cos(a), .011, LY, 1.0, M.black, {s: false}, 6); }
+arcW(12.82, 2.62, 1.2, 0, Math.PI / 2, M.black, LY + 1.0, .035, .045, {s: false});
+for (let i = 0; i < 6; i++) { const a0 = i / 6 * Math.PI / 2, a1 = (i + 1) / 6 * Math.PI / 2; const m = seg(12.82 + 1.2 * Math.sin(a0), 2.62 + 1.2 * Math.cos(a0), 12.82 + 1.2 * Math.sin(a1), 2.62 + 1.2 * Math.cos(a1), LY, 1.0, M.glass, .05); m.visible = false; }
+f3_fill([[12.55, 4.6], [13.85, 4.6], [13.85, 4.52], [13.6, 4.4], [13.2, 4.33], [12.55, 4.33]], 0, .9);
+f3_fill([[12.65, 4.55], [13.8, 4.55], [13.55, 4.45], [13.2, 4.39], [12.65, 4.39]], .82, .86, M.soil, {s: false});
+f3_fill([[12.42, .1], [14.0, .1], [14.0, .18], [12.82, .46], [12.42, .46]], 0, .9);
+f3_fill([[12.48, .15], [13.95, .15], [12.82, .4], [12.48, .4]], .82, .86, M.soil, {s: false});
+for (const [x, z] of [[12.8, 4.47], [13.3, 4.45], [12.65, .28], [13.1, .24]]) plant(x, z, LY + .86, .55);
+lamps([[1.5, .75], [3.0, 2.0], [5.08, 1.55], [7.6, 1.95], [8.5, 3.3], [10.9, 2.9], [11.0, .9], [12.0, 2.05], [13.2, 1.3]], [[5.08, 1.5], [7.6, 2.2], [10.3, 3.0]]);
+
+
+// ================= 4TH FLOOR (+11.40) + TERRACE =================
+// f4 helpers: a smooth path through [x, z] points, a wall of thickness t along it (off shifts it sideways, + = left
+// of the walking direction), an upright prism over a polygon, points on the bedroom's curved wall
+function f4_path(pts, n = 32) { const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z))); return c.getSpacedPoints(n).map(v => [v.x, v.z]); }
+function f4_band(pts, t, y0, h, mat, off = 0, o) {
+  const L = [], Rr = [];
+  pts.forEach(([x, z], i) => {
+    const [xa, za] = pts[Math.max(0, i - 1)], [xb, zb] = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(xb - xa, zb - za), nx = -(zb - za) / len, nz = (xb - xa) / len;
+    L.push([x + nx * (off + t / 2), z + nz * (off + t / 2)]); Rr.push([x + nx * (off - t / 2), z + nz * (off - t / 2)]);
+  });
+  return f4_prism(L.concat(Rr.reverse()), y0, h, mat, o);
+}
+function f4_prism(pts, y0, h, mat, o) { const g = new THREE.ExtrudeGeometry(poly(pts), {depth: h, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.y = LY + y0; return add(m, o); }
+// bedroom 05's curved wall (plan): two arcs round (8.35, 6.24), bedroom face r 5.396, light-well face r 5.506
+const f4_arc = (r, x0, x1, n = 24) => Array.from({length: n + 1}, (_, i) => { const x = x0 + (x1 - x0) * i / n; return [x, 6.24 - Math.sqrt(r * r - (x - 8.35) ** 2)]; });
+// light well at this floor: the void under the curved wall (the bedroom floor follows the curve)
+const f4_well = [[6.39, .12], [10.29, .12], ...f4_arc(5.506, 10.29, 6.39)];
+// the study's S-shaped wall: from the post at the bedroom door down round the planter to the party wall (plan trace)
+const f4_scurve = f4_path([[6.23, 1.37], [6.21, 1.15], [6.15, .95], [6.05, .78], [5.93, .64], [5.78, .53], [5.55, .445], [5.35, .385], [5.19, .32], [5.09, .22], [5.05, .1]], 36);
+
+level('F4', 4);
+slab(11.4, rectP(0, 14, 0, 4.7), [[[.28, 3.06], [1.31, 3.06], [1.31, 1.97], [2.23, 1.97], [2.23, 1.2], ...circP(1.255, 1.2, .975, 18, Math.PI / 2, 1.5 * Math.PI).slice(1), [.28, 1.2]], f4_well], M.wood);
+patch(10.45, 14.0, .13, 4.5, M.terraF); patch(2.45, 6.09, 3.16, 4.6, M.greT);
+
+// ---------- hall + treadmill + stair hole ----------
+// guards round the stair hole: across the far flight, round the half turn, along the arriving flight
+parapet(.18, 3.11, 1.2, 3.11); arcGuard(1.255, 1.2, 1.035, Math.PI / 2, 1.5 * Math.PI, LY - .6, 1.6); parapet(2.29, 1.2, 2.29, 1.97, LY - .6, 1.6);
+// treadmill (plan: x .11-1.92, z 3.63-4.46), console at the back-wall end, belt running towards the hall
+rb(.12, 1.92, 0, .17, 3.66, 4.45, M.dark, .04); rb(.4, 1.86, .17, .19, 3.8, 4.31, M.black, .01, {s: false});
+for (const z of [3.68, 4.38]) { bx(.2, .25, .17, 1.12, z, z + .05, M.black); seg(.25, z + .025, .62, z + .025, LY + .95, .035, M.black, .035, {s: false}); }
+rb(.12, .4, 1.04, 1.2, 3.7, 4.41, M.black, .03); bx(.3, .32, 1.06, 1.18, 3.85, 4.26, M.screen, {s: false});
+// hall | study: plaster, a framed window onto the stair, the oak door (hinged at the far end, opening into the study)
+w(2.4, .1, 2.4, .45); win(2.4, .45, 2.4, 2.02, .9, 2.1); w(2.4, 3.1, 2.4, 2.02, [[.13, 1.03, 1, M.oak]]); w(2.4, 3.1, 2.4, 4.6);
+
+// ---------- WC PN 05 ----------
+// study | WC wall; the white flush door sits right of the shower (renders), hinged at its far end, opening into the WC
+w(6.29, 3.115, 2.45, 3.115, [[1.77, 2.57, 1, M.white]]); w(6.14, 3.165, 6.14, 4.6);
+skin(3.68, 6.09, 4.58, 4.6, 2.4, M.greT); skin(6.07, 6.09, 3.17, 4.58, 2.4, M.greT); skin(4.52, 6.07, 3.165, 3.185, 2.4, M.greT);
+// long floating vanity from the shower glass to the side wall, a vessel basin, open oak shelf, LED mirror
+rb(3.7, 6.09, .78, .88, 4.18, 4.6, M.greige, .02); bx(3.7, 6.09, .3, .33, 4.22, 4.6, M.oak, {s: false});
+rb(4.3, 4.8, .88, .99, 4.22, 4.5, M.white, .05); cyl(4.55, 4.53, .012, LY + .88, .26, M.black, {s: false}, 8); bx(4.54, 4.56, 1.1, 1.12, 4.42, 4.55, M.black, {s: false});
+bx(4.0, 5.1, 1.1, 2.0, 4.565, 4.58, M.mirror, {s: false}); bx(3.98, 5.12, 1.08, 2.02, 4.575, 4.58, M.lamp, {s: false, sh: false});
+toilet(5.7, 3.69, '-x');
+// D-shaped shower: the back is a tiled half round (plan: centre 3.12, 3.88, r .69), the front a glass screen at x 3.68
+// with a door hinged at the WC wall, opening inwards; wall mixer at the apex, square drain, rain head
+{ const pts = [[3.14, 3.15], [2.45, 3.15], [2.45, 4.6], [3.14, 4.6], ...circP(3.14, 3.875, .69, 24, 0, -Math.PI), [3.14, 3.185]];
+  const g = new THREE.ExtrudeGeometry(poly(pts), {depth: LH, bevelEnabled: false, curveSegments: 1}); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, M.greT); m.position.y = LY; add(m); }
+seg(3.68, 3.79, 3.68, 4.58, LY, 2.05, M.glass, .02, {sh: false}); seg(3.68, 3.17, 3.31, 3.66, LY, 2.05, M.glass, .02, {sh: false});
+bx(3.67, 3.69, 2.05, 2.08, 3.17, 4.58, M.black, {s: false}); bx(3.67, 3.69, 0, 2.05, 3.77, 3.8, M.black, {s: false});
+bx(2.85, 3.05, 0, .008, 3.78, 3.98, M.chrome, {s: false}); bx(2.45, 2.5, 1.0, 1.16, 3.83, 3.93, M.chrome, {s: false}); shower(2.95, 3.88);
+
+// ---------- study (Working Room) ----------
+// the S-shaped wall (plan): full height, a slot window near the post looking into the light well, planter at its foot
+bx(6.18, 6.3, 0, LH, 1.37, 1.55, M.wall);
+{ const top = f4_scurve.slice(0, 6), rest = f4_scurve.slice(5);
+  f4_band(rest, .1, 0, LH, M.wall); f4_band(top, .1, 0, .45, M.wall); f4_band(top, .1, 2.5, LH - 2.5, M.wall);
+  f4_band(top, .02, .45, 2.05, M.glass, 0, {sh: false}); f4_band(top, .06, .45, .04, M.frameW, -.03, {s: false}); f4_band(top, .06, 2.46, .04, M.frameW, -.03, {s: false});
+  // planter: a low rounded white box hugging the concave side, soil, an olive-like tree and a globe light
+  const pl = f4_scurve.slice(1, 20);
+  f4_band(pl, .32, 0, .42, M.wall, -.21); f4_band(pl, .26, .42, .01, M.soil, -.21, {s: false});
+  tree(5.98, 1.02, LY + .43, 1.6); const s = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 10), M.lamp); s.position.set(6.0, LY + .5, 1.22); add(s, {s: false, sh: false}); }
+// shaft (plan: x 3.69-4.39 on the party wall), clad above the desk as a display box with round holes and figurines
+bx(3.69, 4.39, 0, LH, .1, .32, M.wall); bx(3.69, 4.39, 0, 1.22, .32, .42, M.wall); bx(3.69, 4.39, 2.38, LH, .32, .42, M.wall);
+{ const hs = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 2; i++) hs.push([3.87 + i * .34, 1.38 + j * .22]);
+  vshape(holes(R(3.69, 4.39, 1.22, 2.38), hs.map(([x, y]) => C(x, y, .085))), 'x', .44, .03, M.cream);
+  bx(3.69, 3.72, 1.22, 2.38, .32, .44, M.cream); bx(4.36, 4.39, 1.22, 2.38, .32, .44, M.cream); bx(3.72, 4.36, 1.22, 1.25, .32, .44, M.cream); bx(3.72, 4.36, 2.35, 2.38, .32, .44, M.cream);
+  bx(3.72, 4.36, 1.25, 2.35, .32, .325, M.lamp, {s: false, sh: false});
+  hs.forEach(([x, y], k) => rb(x - .04, x + .04, y - .07, y + .03, .34, .4, [M.red, M.sage, M.dark, M.rust, M.white][k % 5], .02, {s: false})); }
+// open shelves between the shaft and the curved wall, a few vases and books
+for (const y of [1.3, 1.7, 2.1]) bx(4.42, 5.0, y, y + .03, .1, .38, M.greige, {s: false});
+cyl(4.6, .24, .05, LY + 1.33, .22, M.white, {s: false}, 14); cyl(4.78, .24, .04, LY + 1.73, .16, M.cream, {s: false}, 14); books(4.48, 4.66, 2.13, .14, .34);
+// built-in desk (renders): along the party wall and returning under the hall window, rounded inner corner; it dies into
+// the S-wall's rounded end. Drawer pedestal under the return, low cabinet under the corner (plan)
+f4_prism([[2.45, .1], [4.98, .1], [5.0, .25], [5.1, .35], [5.18, .4], [5.02, .62], ...circP(3.4, .97, .35, 8, Math.PI, 1.5 * Math.PI), [3.05, .97], [3.05, 1.95], [2.45, 1.95]], .72, .05, M.greige);
+rb(2.48, 3.0, 0, .7, 1.45, 1.92, M.greige, .015); for (const y of [.25, .48]) bx(2.99, 3.01, y, y + .015, 1.55, 1.82, M.black, {s: false});
+rb(2.48, 3.6, 0, .66, .12, .5, M.greige, .015);
+chair(3.45, 1.25, '-x', M.rust); monitor(2.6, 1.25, '+x'); bx(2.7, 2.95, .77, .78, .9, 1.6, M.chrome, {s: false});
+// study face of the WC wall (renders): full-height mirror, tall white cabinet, lit open niche with a drawer, two-door cabinet
+bx(2.5, 3.62, .05, 2.4, 3.055, 3.065, M.mirror, {s: false});
+rb(4.6, 4.95, 0, 2.4, 2.67, 3.065, M.white, .01); rb(5.27, 6.19, 0, 2.4, 2.67, 3.065, M.white, .01); bx(5.72, 5.73, .05, 2.35, 2.66, 2.67, M.grey, {s: false});
+bx(4.95, 5.27, 0, .05, 2.67, 3.065, M.white); bx(4.95, 5.27, 2.35, 2.4, 2.67, 3.065, M.white); bx(4.95, 5.27, 0, 2.4, 3.05, 3.065, M.white, {s: false});
+for (const y of [1.55, 1.95]) bx(4.95, 5.27, y, y + .02, 2.72, 3.05, M.white, {s: false}); rb(4.95, 5.27, .95, 1.15, 2.69, 3.05, M.white, .01);
+for (const x of [4.96, 5.26]) bx(x - .005, x + .005, .05, 2.35, 3.0, 3.04, M.lamp, {s: false, sh: false});
+// curved ceiling bulkhead along the desk walls, following the S-wall (renders)
+f4_prism([[2.45, 2.05], [2.85, 2.05], [2.85, 1.3], ...circP(3.3, 1.2, .45, 8, 1.5 * Math.PI, Math.PI).slice(1), [3.3, .75], [4.9, .75], [5.3, .82], [5.6, .95], [5.8, 1.15], [5.88, 1.37], [6.18, 1.37], ...f4_scurve.slice(1), [2.45, .1]], LH - .26, .26, M.ceil, {s: false, sh: false});
+
+// ---------- study | bedroom 05 ----------
+// the plan leaves this wall open with a sliding door; the oak leaf with four frosted portholes (renders) runs on the
+// bedroom side and is drawn parked open, as the plan draws it
+w(6.24, 2.62, 6.24, 3.07); lintel(6.24, 1.55, 6.24, 2.62); bx(6.29, 6.35, 2.1, 2.14, 1.5, 3.8, M.black, {s: false});
+vshape(holes(R(2.62, 3.76, .01, 2.1), [.6, 1.05, 1.5, 1.95].map(y => C(2.95, y, .17))), 'z', 6.35, .04, M.oak);
+for (const y of [.6, 1.05, 1.5, 1.95]) for (const x of [6.305, 6.345]) porthole(x, 2.95, y, .17, 'z');
+
+// ---------- bedroom 05 ----------
+// curved wall towards the light well (plan), filleted into the post and into the thick wall at the terrace
+sector(8.35, 6.24, 5.396, 5.506, Math.PI - .364, Math.PI + .368, 0, LH, M.wall);
+f4_prism([[6.18, 1.55], [6.3, 1.55], [6.31, 1.42], [6.35, 1.3], [6.4, 1.2], [6.4, 1.07], [6.3, 1.18], [6.26, 1.37], [6.18, 1.37]], 0, LH, M.wall);
+f4_prism([[9.95, 1.087], [10.08, 1.18], [10.16, 1.3], [10.2, 1.45], [10.2, 1.55], [10.5, 1.55], [10.5, .1], [10.29, .1], [10.29, 1.09], [9.95, .972]], 0, LH, M.wall);
+// terrace side: solid behind the wardrobe, a two-leaf sliding glass door (one leaf parked open), bronze frames
+w(10.45, 3.77, 10.45, 4.6); lintel(10.45, 1.55, 10.45, 3.77);
+bx(10.4, 10.5, 0, .03, 1.55, 3.77, M.bronze); bx(10.4, 10.5, 2.12, 2.15, 1.55, 3.77, M.bronze, {s: false});
+for (const [x, z0, z1] of [[10.48, 1.58, 2.7], [10.42, 1.6, 2.72]]) {
+  bx(x - .01, x + .01, .03, 2.12, z0, z1, M.glass, {sh: false});
+  for (const z of [z0, z1 - .04]) bx(x - .02, x + .02, .03, 2.12, z, z + .04, M.bronze, {s: false});
+}
+bx(10.4, 10.5, .03, 2.12, 3.73, 3.77, M.bronze, {s: false});
+curtain(10.36, 1.62, 2.12, .05, LH - .1);
+// bed (plan: x 7.35-9.15, head on the curved wall), curved upholstered panel behind it, round drum nightstands, pendants
+bed2(7.37, 9.13, 1.06, 3.21, '-z', M.boucle, M.linen, .8);
+sector(8.35, 6.24, 5.3, 5.39, Math.PI - .243, Math.PI + .286, .2, 1.05, M.boucle);
+for (const a of [Math.PI - .243, Math.PI + .286]) cyl(8.35 + 5.35 * Math.sin(a), 6.24 + 5.35 * Math.cos(a), .06, LY + .2, .85, M.boucle, {}, 14);
+for (const x of [7.05, 9.45]) {
+  cyl(x, 1.53, .2, LY, .5, M.white, {}, 28); bx(x - .2, x + .2, .25, .26, 1.32, 1.74, M.grey, {s: false});
+  cyl(x + .05, 1.6, .006, LY + .95, LH - .95, M.black, {s: false}, 4); cyl(x + .05, 1.6, .13, LY + .93, .02, M.white, {s: false}, 20);
+}
+// round ceiling coffer over the bed
+{ const s = poly([[6.3, 4.55], [10.4, 4.55], [10.4, 1.55], [10.2, 1.55], ...f4_arc(5.396, 10.15, 6.42), [6.3, 1.55]]); const h = new THREE.Path(); circP(8.35, 2.95, 1.25, 48).forEach(([x, z], i) => i ? h.lineTo(x, -z) : h.moveTo(x, -z)); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, {depth: .03, bevelEnabled: false}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.ceil); m.position.y = LY + LH - .16; add(m, {s: false, sh: false});
+  sector(8.35, 2.95, 1.25, 1.27, 0, Math.PI * 2, LH - .16, LH, M.ceil, {s: false, sh: false}); }
+// wardrobe along the party wall (plan: x 6.31-10.38, z 4.0-4.55), oak to the ceiling with a white arched door
+rb(6.33, 10.38, 0, LH, 4.0, 4.55, M.oak, .015);
+vshape(A(7.9, 8.8, .02, 2.3), 'x', 3.975, .03, M.cream); bx(8.348, 8.352, .02, 2.0, 3.97, 3.975, M.grey, {s: false});
+cyl(8.35, 3.96, .07, LY + 1.0, .02, M.white, {s: false}, 20);
+for (const x of [7.05, 7.7, 9.0, 9.65]) cyl(x, 3.98, .022, LY + .1, 2.2, M.oak, {s: false}, 10);
+
+// ---------- terrace ----------
+// tiled parapets (plan: inner faces z .13 and 4.5); round planter and a curved planter tail at the front (plan)
+skin(10.5, 14.0, .1, .13, 1.1, M.terraW); skin(10.5, 14.0, 4.5, 4.6, 1.1, M.terraW); skin(13.96, 14.0, .13, 4.5, 1.0, M.terraW);
+sector(13.84, 3.45, 1.04, 1.15, -Math.PI - .14, .14, 0, 1.1, M.terraW); sector(13.84, 3.45, 1.02, 1.17, -Math.PI - .14, .14, 1.1, 1.13, M.greige, {s: false});
+sector(13.84, 3.45, 0, 1.04, -Math.PI - .14, .14, .9, .92, M.soil, {s: false}); bx(13.84, 13.96, .9, .92, 2.41, 4.5, M.soil, {s: false});
+tree(13.55, 3.5, LY + .92, 2.1, true);
+const f4_tail = f4_path([[13.97, 2.36], [13.93, 1.8], [13.84, 1.35], [13.68, .92], [13.48, .55], [13.25, .25], [13.08, .13]], 24);
+f4_band(f4_tail, .1, 0, 1.1, M.terraW); f4_band(f4_tail, .14, 1.1, .03, M.greige, 0, {s: false});
+f4_prism([...f4_tail, [13.96, .13], [13.96, 2.36]], .85, .02, M.soil, {s: false});
+for (const [x, z, s] of [[13.75, 1.9, .3], [13.7, 1.3, .26], [13.62, .8, .24], [13.8, .55, .22], [13.25, 2.9, .3], [13.4, 4.1, .28], [14.0 - .25, 3.0, .26]]) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), M.leaf2); b.scale.y = .8; b.position.set(x, LY + (z < 2.4 ? .87 : .94) + s * .5, z); add(b, {s: false}); }
+cyl(10.95, .6, .38, LY, .6, M.potT, {}, 28, .42); tree(10.95, .6, LY + .6, 3.0, true);
+lamps([[1.6, 2.5], [1.0, 3.9], [4.0, 1.4], [4.9, 3.75], [3.0, 3.88], [7.1, 2.9], [9.65, 2.9]], [[4.0, 1.4], [8.3, 2.5]]);
+
+// ================= ROOF (+14.85) + terrace canopy =================
+level('R', 5); LH = .55;
+slab(14.85, rectP(0, 10.45, 0, 4.7), [rectP(.15, 2.35, 1.62, 4.55), f4_well, circP(4.55, 3.85, .32, 24)], M.conc);
+box(10.35, 10.55, 14.85, TOP, .1, 4.6, M.plaster);
+{ // glass-block skylight over the back stair; glass over the light well and the round skylight; water tank + solar panels
+  box(.15, 2.35, 14.82, 14.84, 1.62, 4.55, M.frost, {s: false, sh: false});
+  for (let x = .15; x <= 2.36; x += .44) box(x - .02, x + .02, 14.7, 14.84, 1.62, 4.55, M.white, {s: false});
+  for (let z = 1.62; z <= 4.56; z += .42) box(.15, 2.35, 14.7, 14.84, z - .02, z + .02, M.white, {s: false});
+  f4_prism(f4_well, .01, .02, M.glass, {s: false, sh: false});
+  cyl(4.55, 3.85, .32, 14.86, .02, M.glass, {s: false, sh: false}, 24);
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1.5, 24), M.chrome); t.rotation.x = Math.PI / 2; t.position.set(3.6, 15.5, 2.6); add(t);
+  for (const x of [6.6, 8.4]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, .04, 1.0), std(0x1d2a3a, {metalness: .6, roughness: .2})); p.position.set(x, 15.3, 3.4); p.rotation.x = -.25; add(p); }
+  // canopy: a curved slab over the terrace with a round opening filled by radial slats
+  const pts = [[10.45, .1], [12.9, .1]]; for (let i = 1; i < 24; i++) { const a = Math.PI - Math.PI * i / 24; pts.push([12.9 + .75 * Math.sin(a), 2.35 + 2.25 * Math.cos(a)]); } pts.push([12.9, 4.6], [10.45, 4.6]);
+  const s = poly(pts); const h = new THREE.Path(); circP(12.0, 2.35, 1.05, 40).forEach(([x, z], i) => i ? h.lineTo(x, -z) : h.moveTo(x, -z)); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, {depth: .2, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.plaster); m.position.y = 14.65; add(m, {s: false});
+  for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, sl = new THREE.Mesh(new THREE.BoxGeometry(.82, .1, .035), M.white); sl.position.set(12.0 + .64 * Math.sin(a), 14.78, 2.35 + .64 * Math.cos(a)); sl.rotation.y = a - Math.PI / 2; add(sl, {s: false}); }
+  cyl(12.0, 2.35, .24, 14.72, .12, M.white, {s: false}, 24); cyl(12.0, 2.35, 1.05, 14.86, .01, M.glass, {s: false, sh: false}, 40);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; cyl(12.0 + 1.2 * Math.sin(a), 2.35 + 1.2 * Math.cos(a), .035, 14.55, .1, M.dark, {s: false, sh: false}, 10); }
+}
+
+// ================= ground: a plain plinth around the house only =================
+cur = G.gnd; LY = 0;
+box(-2.8, 19.0, -.35, -.15, -.7, 5.4, M.conc, {w: true, s: false});
+box(14.25, 19.0, -.16, -.15, -.2, 4.9, M.paver, {w: true, s: false});
+
+// ================= rooms, floors, spawn points =================
+const NAMES = ['Trệt', 'Lửng', 'Lầu 2', 'Lầu 3', 'Lầu 4'];
+const ROOMS = [
+  [0, 'Sân vườn sau', -2.3, 0, 0, 4.7], [0, 'WC 01', 9.0, 11.6, 3.5, 4.7], [0, 'Bếp và phòng ăn', 0, 4.7, 0, 4.7], [0, 'Phòng khách', 4.7, 9.6, 0, 4.7], [0, 'Gara để xe', 9.6, 12.75, 0, 4.7], [0, 'Sảnh', 12.75, 14.3, 0, 4.7],
+  [1, 'Kho', 4.75, 6.25, 0, 2.47], [1, 'WC phòng ngủ 01', 9.6, 12.75, 0, 1.53], [1, 'Phòng ngủ 01', 7.45, 14, 2.95, 4.7], [1, 'Phòng ngủ 01', 8.95, 14, 1.53, 2.95], [1, 'Hành lang, bàn thờ', 4.7, 8.97, 0, 4.7],
+  [2, 'Phòng ngủ 03', 0, 2.37, 0, 4.7], [2, 'WC phòng ngủ 03', 2.37, 4.6, 1.45, 4.7], [2, 'Closet', 2.37, 6.25, 0, 2.45], [2, 'Hành lang', 6.25, 7.35, 0, 4.7], [2, 'WC phòng ngủ 02', 10.37, 14, 0, 1.33], [2, 'WC phòng ngủ 02', 12.77, 14, 1.33, 2.48], [2, 'Closet 7,1 m²', 7.35, 9.36, 1.33, 4.7], [2, 'Phòng ngủ 02', 9.36, 12.77, 1.33, 4.7], [2, 'Ban công', 12.77, 14.3, 2.48, 4.7],
+  [3, 'Phòng giặt sấy', 0, 3.75, 0, 1.4], [3, 'Phòng làm việc', 3.8, 6.3, 0, 2.55], [3, 'Hành lang', 0, 6.2, 1.4, 4.7], [3, 'WC phòng ngủ 04', 10.4, 12.5, 0, 1.53], [3, 'WC phòng ngủ 04', 11.5, 13.9, 1.53, 2.6], [3, 'Phòng ngủ 04', 6.3, 9.06, 1.4, 4.7], [3, 'Closet 10 m²', 9.06, 12.58, 1.53, 4.7], [3, 'Ban công', 12.58, 14.3, 0, 4.7],
+  [4, 'WC phòng ngủ 05', 2.45, 6.25, 3.1, 4.7], [4, 'Phòng làm việc', 2.45, 6.25, 0, 3.1], [4, 'Hành lang, máy chạy bộ', 0, 2.45, 0, 4.7], [4, 'Phòng ngủ 05', 6.25, 10.45, 0, 4.7], [4, 'Sân thượng', 10.45, 14.3, 0, 4.7]
+];
+const SPOTS = [
+  ['Trước cổng', 18.4, -.15, 2.35, 90], ['Trệt', 8.2, 0, 3.0, 90], ['Lửng', 6.9, 2.8, 2.7, 0], ['Lầu 2', 6.75, 5.4, 2.98, -90],
+  ['Lầu 3', 3.0, 8.4, 2.0, -90], ['Lầu 4', 1.85, 11.4, 2.6, -90], ['Sân thượng', 11.4, 11.4, 2.6, -90]
+];
+SPOTS.forEach(s => { s[3] = 4.7 - s[3]; s[4] = 180 - s[4]; });
+const VIEWS = [['Toàn nhà', 9], ['Trệt', 0], ['Lửng', 1], ['Lầu 2', 2], ['Lầu 3', 3], ['Lầu 4', 4]];
+function roomAt(p) {
+  if (p.x > 14.3 || p.y < -.05) return ['Trệt', 'Trước cổng'];
+  let li = 0; for (let i = 0; i < 5; i++) if (p.y >= LV[i] - .3) li = i;
+  const pz = 4.7 - p.z, r = ROOMS.find(r => r[0] === li && p.x >= r[2] && p.x < r[3] && pz >= r[4] && pz < r[5]);
+  const onStair = LV.slice(0, 5).every(l => Math.abs(p.y - l) > .12);
+  return [NAMES[li], onStair ? 'Cầu thang' : r ? r[1] : ''];
+}
+
+// ================= input + movement =================
+const S = {mode: 'walk', p: new THREE.Vector3(18.4, -.15, 2.35), yaw: 90 * DEG, pitch: -2 * DEG, vy: 0, keys: new Set(), joy: [0, 0], spot: 0, view: 9,
+  orbit: {th: -22 * DEG, ph: 64 * DEG, r: 27, t: new THREE.Vector3(6.5, 5.5, 2.35)}};
+const EYE = 1.6, RAD = .26, ray = new THREE.Raycaster(), V = new THREE.Vector3(), DN = new THREE.Vector3(0, -1, 0);
+function blocked(dx, dz, dist) {
+  V.set(dx, 0, dz).normalize();
+  for (const h of [.45, 1.0, 1.55]) {
+    ray.set(new THREE.Vector3(S.p.x, S.p.y + h, S.p.z), V); ray.far = dist + RAD;
+    if (ray.intersectObjects(solids, false).length) return true;
+  }
+  return false;
+}
+function groundAt(x, y, z) { ray.set(new THREE.Vector3(x, y + .5, z), DN); ray.far = 60; const h = ray.intersectObjects(walkable, false)[0]; return h ? h.point.y : -50; }
+function step(dt) {
+  let f = 0, r = 0; const k = S.keys;
+  if (k.has('KeyW') || k.has('ArrowUp')) f += 1; if (k.has('KeyS') || k.has('ArrowDown')) f -= 1;
+  if (k.has('KeyD') || k.has('ArrowRight')) r += 1; if (k.has('KeyA') || k.has('ArrowLeft')) r -= 1;
+  f -= S.joy[1]; r += S.joy[0];
+  const len = Math.hypot(f, r);
+  if (len > .05) {
+    const sp = (k.has('ShiftLeft') || k.has('ShiftRight') ? 4.2 : 2.2) * Math.min(1, len) * dt;
+    const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw), rx = Math.cos(S.yaw), rz = -Math.sin(S.yaw);
+    const mx = (fx * f + rx * r) / len * sp, mz = (fz * f + rz * r) / len * sp;
+    for (const [ax, az] of [[mx, 0], [0, mz]]) {
+      const d = Math.abs(ax + az); if (d < 1e-5) continue;
+      if (blocked(ax, az, d)) continue;
+      const gy = groundAt(S.p.x + ax, S.p.y, S.p.z + az);
+      if (gy > S.p.y + .42) continue;
+      S.p.x += ax; S.p.z += az;
+    }
+  }
+  const gy = groundAt(S.p.x, S.p.y, S.p.z);
+  if (gy >= S.p.y - .4 && S.vy <= 0) { S.p.y += (gy - S.p.y) * Math.min(1, dt * 18); S.vy = 0; }
+  else { S.vy -= 9.8 * dt; S.p.y = Math.max(gy, S.p.y + S.vy * dt); if (S.p.y === gy) S.vy = 0; }
+}
+function teleport(i) { const s = SPOTS[i]; S.p.set(s[1], s[2], s[3]); S.yaw = s[4] * DEG; S.pitch = (i ? -2 : 14) * DEG; S.vy = 0; S.spot = i; if (S.mode === 'walk') fl.value = String(i); }
+
+// ================= HUD: toolbar, floor picker, plan map =================
+const fl = $('fl'), roomEl = $('room'), help = $('help'), go = $('go'), mapEl = $('map'), mImg = $('mImg'), me = $('me');
+const MAPS = ['g', 'm', 'f2', 'f3', 'f4'];
+let mapLi = -1;
+function options() {
+  const list = S.mode === 'walk' ? SPOTS.map((s, i) => [s[0], i]) : VIEWS;
+  fl.innerHTML = list.map(([n, v]) => `<option value="${v}">${n}</option>`).join('');
+  fl.value = String(S.mode === 'walk' ? S.spot : S.view);
+}
+fl.addEventListener('change', () => { const v = +fl.value; if (S.mode === 'walk') { teleport(v); help.hidden = true; if (touch) $('joy').style.display = 'block'; } else setView(v); fl.blur(); canvas.focus(); });
+const clipLo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), clipHi = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+function setView(v) {
+  // 3D mode: whole house, or one floor on its own (everything above and below it is clipped away)
+  S.view = v; const o = S.orbit;
+  if (v === 9) { renderer.clippingPlanes = []; o.t.set(6.5, 5.5, 2.35); o.r = 27; }
+  else { clipLo.constant = -(LV[v] - .2); clipHi.constant = LV[v + 1] - .5; renderer.clippingPlanes = [clipLo, clipHi]; o.t.set(6.2, LV[v] + 1.0, 2.35); o.r = 15; o.ph = Math.min(o.ph, 56 * DEG); }
+  G.gnd.visible = v === 9 || v === 0;
+  renderer.shadowMap.needsUpdate = true;
+}
+function setMode(m) {
+  if (document.pointerLockElement) document.exitPointerLock();
+  S.mode = m; $('mWalk').setAttribute('aria-pressed', m === 'walk'); $('mOrbit').setAttribute('aria-pressed', m === 'orbit');
+  mapEl.hidden = m !== 'walk'; G.ctx.visible = m === 'walk'; $('cross').style.display = 'none';
+  if (m === 'walk') { renderer.clippingPlanes = []; G.gnd.visible = true; renderer.shadowMap.needsUpdate = true; }
+  else { help.hidden = true; setView(S.view); }
+  $('joy').style.display = m === 'walk' && touch && help.hidden ? 'block' : 'none';
+  options();
+}
+function updateMap() {
+  const p = S.p; let li = 0; for (let i = 0; i < 5; i++) if (p.y >= LV[i] - .3) li = i;
+  if (li !== mapLi) {
+    mapLi = li; mImg.src = 'maps/' + MAPS[li] + '.jpg';
+  }
+  const r = roomAt(p); $('mFloor').textContent = r[0]; roomEl.textContent = r[1];
+  const u = (p.x + 2.4) / 16.85, v = (.45 + p.z) / 5.6;
+  me.style.left = Math.min(100, Math.max(0, u * 100)) + '%'; me.style.top = Math.min(100, Math.max(0, v * 100)) + '%';
+  me.style.opacity = u > 1 || u < 0 ? .45 : 1;
+  me.style.transform = `rotate(${Math.atan2(-Math.cos(S.yaw), -Math.sin(S.yaw))}rad)`;
+}
+function lock() { if (touch) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+$('mWalk').onclick = () => setMode('walk');
+$('mOrbit').onclick = () => setMode('orbit');
+$('mBig').onclick = () => { const b = mapEl.classList.toggle('big'); $('mBig').setAttribute('aria-pressed', b); };
+$('hlp').onclick = () => { if (document.pointerLockElement) document.exitPointerLock(); help.hidden = false; go.textContent = S.mode === 'walk' ? 'Tiếp tục đi' : 'Đóng'; $('joy').style.display = 'none'; };
+go.onclick = () => {
+  help.hidden = true; canvas.focus();
+  if (S.mode !== 'walk') return;
+  if (touch) $('joy').style.display = 'block'; else lock();
+};
+document.addEventListener('pointerlockchange', () => {
+  const on = document.pointerLockElement === canvas;
+  $('cross').style.display = on ? 'block' : 'none';
+  if (!on && S.mode === 'walk' && help.hidden) { help.hidden = false; go.textContent = 'Tiếp tục đi'; }
+});
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button,select') && (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow'))) return;
+  S.keys.add(e.code);
+  const n = +e.key;
+  if (n >= 1 && n <= 7) { if (S.mode === 'walk') { teleport(n - 1); help.hidden = true; } else if (n <= 6) { setView(VIEWS[n - 1][1]); fl.value = String(VIEWS[n - 1][1]); } }
+  if (e.code === 'KeyO') setMode(S.mode === 'walk' ? 'orbit' : 'walk');
+  if (e.code === 'KeyM' && S.mode === 'walk') $('mBig').click();
+  if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => S.keys.delete(e.code));
+addEventListener('blur', () => S.keys.clear());
+document.addEventListener('mousemove', e => {
+  if (document.pointerLockElement !== canvas || S.mode !== 'walk') return;
+  S.yaw -= e.movementX * .0022; S.pitch = Math.max(-1.45, Math.min(1.45, S.pitch - e.movementY * .0022));
+});
+// drag to look (walk) or orbit (overview); pinch / wheel zoom in overview
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener('pointerdown', e => { if (document.pointerLockElement === canvas) return; if (S.mode === 'walk' && e.pointerType === 'mouse' && help.hidden) lock(); canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+canvas.addEventListener('pointermove', e => {
+  const q = ptrs.get(e.pointerId); if (!q) return;
+  const dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY;
+  if (S.mode === 'walk') { S.yaw -= dx * .005; S.pitch = Math.max(-1.45, Math.min(1.45, S.pitch - dy * .005)); return; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) S.orbit.r = Math.max(6, Math.min(70, S.orbit.r * pinch / d)); pinch = d; return; }
+  S.orbit.th -= dx * .006; S.orbit.ph = Math.max(.12, Math.min(1.52, S.orbit.ph - dy * .006));
+});
+const up = e => { ptrs.delete(e.pointerId); pinch = 0; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('wheel', e => { if (S.mode !== 'orbit') return; e.preventDefault(); S.orbit.r = Math.max(6, Math.min(70, S.orbit.r * Math.exp(e.deltaY * .001))); }, {passive: false});
+{ // virtual joystick
+  const joy = $('joy'), knob = $('knob'); let id = null;
+  const set = e => { const r = joy.getBoundingClientRect(); let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; const d = Math.hypot(x, y), m = 46; if (d > m) { x *= m / d; y *= m / d; } knob.style.transform = `translate(${x}px,${y}px)`; S.joy = [x / m, y / m]; };
+  joy.addEventListener('pointerdown', e => { id = e.pointerId; joy.setPointerCapture(id); set(e); e.stopPropagation(); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; S.joy = [0, 0]; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+}
+
+// ================= run =================
+// Bake: merge static meshes that share a material inside each top-level group, so the GPU gets a few hundred draw calls
+// instead of thousands. The original meshes stay in walkable/solids for the walking raycasts.
+function bake() {
+  scene.updateMatrixWorld(true);
+  const top = o => { while (o.parent && o.parent !== scene) o = o.parent; return o; };
+  const buckets = new Map(), drop = [];
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || o.renderOrder || o.userData.noAO && !o.material.userData.noAO) return;
+    for (let p = o.parent; p && p !== scene; p = p.parent) if (!p.visible) return;
+    const g = top(o); if (g === o) return;
+    const k = g.uuid + o.material.uuid + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
+    if (!buckets.has(k)) buckets.set(k, {g, m: o.material, cs: o.castShadow, rs: o.receiveShadow, list: []});
+    buckets.get(k).list.push(o);
+  });
+  for (const b of buckets.values()) {
+    if (b.list.length < 2) continue;
+    const inv = new THREE.Matrix4().copy(b.g.matrixWorld).invert(), geos = [];
+    for (const o of b.list) {
+      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.clearGroups(); g.morphAttributes = {};
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+      geos.push(g);
+    }
+    const mg = mergeGeometries(geos); geos.forEach(g => g.dispose());
+    if (!mg) continue;
+    const m = new THREE.Mesh(mg, b.m); m.castShadow = b.cs; m.receiveShadow = b.rs; if (b.m.userData.noAO) m.userData.noAO = true;
+    b.g.add(m); drop.push(...b.list);
+  }
+  for (const o of drop) o.parent.remove(o);
+  scene.updateMatrixWorld(true);
+}
+// The model is written in plan coordinates (z grows toward the top of the drawing). Seen from above with x to the
+// right, the top of the drawing is world -z, so every group is reflected (z -> 4.7 - z) to match the plans and renders.
+// Rooms and spawn points stay in plan coordinates and are converted where they are used.
+for (const g of Object.values(G)) { g.scale.z = -1; g.position.z = 4.7; }
+bake();
+
+// Post: MSAA render target -> ground-truth ambient occlusion (soft contact shadows in corners) -> tone mapping output
+const Q = {hi: !LITE};
+const rt = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: 4});
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);
+gtao.updateGtaoMaterial({radius: .45, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12});
+gtao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16});
+gtao.blendIntensity = .85;
+{ const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = function () { ov(); scene.traverse(o => { if (o.userData.noAO || o.material?.userData?.noAO) o.visible = false; }); }; }
+composer.addPass(gtao);
+composer.addPass(new OutputPass());
+const qBtn = $('q');
+function setQuality(hi) {
+  Q.hi = hi; gtao.enabled = hi;
+  const pr = Math.min(devicePixelRatio, hi ? 2 : 1.25);
+  renderer.setPixelRatio(pr); composer.setPixelRatio(pr); resize();
+  for (const l of ptLights) l.visible = hi;
+  qBtn.textContent = hi ? 'Cao' : 'Nhanh'; qBtn.setAttribute('aria-label', hi ? 'Chất lượng cao, bấm để chuyển sang nhanh' : 'Chế độ nhanh, bấm để chuyển sang chất lượng cao');
+}
+qBtn.addEventListener('click', () => setQuality(!Q.hi));
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 80 : 72; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); setQuality(Q.hi);
+scene.traverse(o => { if (o.isMesh && (o.material === M.glass || o.material === M.sheer)) o.castShadow = false; if (o !== sun) o.matrixAutoUpdate = false; });
+sun.matrixAutoUpdate = true;
+renderer.shadowMap.needsUpdate = true;
+teleport(0); options();
+let last = performance.now(), frame = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (S.mode === 'walk') {
+    if (help.hidden) step(dt);
+    camera.position.set(S.p.x, S.p.y + EYE, S.p.z); camera.rotation.set(S.pitch, S.yaw, 0);
+    if (++frame % 6 === 0) updateMap();
+  } else {
+    const o = S.orbit;
+    camera.position.set(o.t.x + o.r * Math.sin(o.ph) * Math.cos(o.th), o.t.y + o.r * Math.cos(o.ph), o.t.z + o.r * Math.sin(o.ph) * Math.sin(o.th));
+    camera.lookAt(o.t);
+  }
+  camera.updateMatrixWorld();
+  composer.render();
+  requestAnimationFrame(loop);
+}
+updateMap();
+renderer.compile(scene, camera);
+go.disabled = false; go.textContent = 'Bắt đầu đi dạo';
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

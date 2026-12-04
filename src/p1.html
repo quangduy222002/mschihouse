@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>House MsChi 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm architectural walkthrough, made to show a client
+   IDEA a viewer like an architect's presentation tool: the model fills the screen, the drawing sits in the corner
+   PICTURE the live 3D house full-bleed; the real floor plan as the walk-mode map
+   COLOUR sand plaster, warm ink, sage accent from the kitchen render, a red "you are here" marker
+   TYPE Be Vietnam Pro 700 for the name, 400-600 for controls
+   LAYOUT canvas full-bleed; map top-left (walk only); toolbar bottom-centre; on phones the toolbar spans the bottom and the joystick sits above it */
+:root{color-scheme:light dark;--bg:light-dark(#e9e1d6,#1c1916);--ink:light-dark(#2a2420,#f1e9df);--panel:light-dark(rgba(250,246,240,.9),rgba(34,30,27,.9));--line:light-dark(rgba(42,36,32,.16),rgba(241,233,223,.2));--acc:#667656;--acc2:light-dark(#4f5d40,#b3c299);--mark:#d0452f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.panel{background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+#map{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:min(400px,calc(100vw - 24px));padding:8px;transition:width .2s ease}
+#map.big{width:min(820px,calc(100vw - 24px))}
+#map[hidden]{display:none}
+.mh{display:flex;align-items:center;gap:8px;padding:0 2px 7px 4px;font-size:13px}
+.mh b{font-weight:700;white-space:nowrap}
+#room{opacity:.75;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw{position:relative;border-radius:8px;overflow:hidden;background:#fff;aspect-ratio:1100/359}
+.mw img{display:block;width:100%;height:100%;object-fit:fill}
+#me{position:absolute;width:0;height:0;transition:opacity .2s}
+#me::before{content:"";position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px #fff;z-index:1}
+#me i{position:absolute;left:0;top:-15px;width:38px;height:30px;background:linear-gradient(90deg,rgba(208,69,47,.55),rgba(208,69,47,0));clip-path:polygon(0 50%,100% 0,100% 100%)}
+.ib{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);background:transparent;border-radius:9px;padding:0}
+.ib svg{width:16px;height:16px}
+#bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px;white-space:nowrap}
+.ttl{font-weight:700;font-size:14px;padding:0 6px 0 10px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:8px 16px;min-height:38px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#fl{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a8178' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center;border-radius:10px;padding:8px 32px 8px 12px;min-height:44px;font-size:16px;font-weight:500}
+#fl option{color:#2a2420;background:#fff}
+.qb{border:1px solid var(--line);background:transparent;border-radius:10px;min-height:44px;padding:0 12px;font-weight:600;font-size:14px}
+#bar .ib{width:44px;height:44px;font-weight:700;font-size:16px}
+#help{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,16,12,.3)}
+#help[hidden]{display:none}
+#help .card{max-width:470px;width:100%;padding:22px}
+#help h2{font-size:28px;line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+#help p{margin:0 0 14px;opacity:.85}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 18px;font-size:14px;align-items:center}
+.keys[hidden]{display:none}
+kbd{font:600 12px/1 "Be Vietnam Pro",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 6px;white-space:nowrap}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;min-height:48px;width:100%;font-size:16px}
+.btn:disabled{opacity:.6;cursor:progress}
+.note{font-size:12.5px;opacity:.7;margin-top:12px}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45);pointer-events:none;display:none}
+#joy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);width:124px;height:124px;border-radius:50%;display:none;border:1px solid var(--line);background:var(--panel);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--acc);opacity:.92;pointer-events:none}
+#err{color:#b3261e;font-size:13px;margin-top:10px}
+@media (max-width:640px){#bar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none}.ttl{display:none}#fl{flex:1}.seg button{padding:8px 12px}#help h2{font-size:24px}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="map" class="panel"><div class="mh"><b id="mFloor">Trệt</b><span id="room"></span><button id="mBig" class="ib" aria-label="Phóng to bản đồ" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5l4.5-4.5"/></svg></button></div><div class="mw"><img id="mImg" alt="Mặt bằng của tầng đang đứng"><div id="me"><i></i></div></div></div>
+<div id="bar" class="panel"><span class="ttl">House MsChi</span><div class="seg" role="group" aria-label="Chế độ xem"><button id="mWalk" aria-pressed="true">Đi bộ</button><button id="mOrbit" aria-pressed="false">3D</button></div><select id="fl" aria-label="Chọn tầng"></select><button id="q" class="qb">Cao</button><button id="hlp" class="ib" aria-label="Hướng dẫn">?</button></div>
+<div id="cross"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="help"><div class="card panel">
+<h2>Đi dạo trong House MsChi</h2>
+<p>Mô hình dựng theo mặt bằng concept và bộ render ngoại thất, nội thất ngày 20/11/2026. Bạn bắt đầu ngay trước cổng lam gỗ. Bản đồ góc trái là bản vẽ của tầng bạn đang đứng.</p>
+<div class="keys" id="keysDesk"><span><kbd>W A S D</kbd></span><span>Di chuyển, giữ <kbd>Shift</kbd> để chạy</span><span><kbd>Chuột</kbd></span><span>Nhìn xung quanh (hoặc kéo chuột)</span><span><kbd>1</kbd> – <kbd>7</kbd></span><span>Nhảy tới cổng, từng tầng, sân thượng</span><span><kbd>M</kbd></span><span>Phóng to, thu nhỏ bản đồ</span><span><kbd>Esc</kbd></span><span>Tạm dừng, hiện lại chuột</span></div>
+<div class="keys" id="keysTouch" hidden><span>Joystick trái</span><span>Di chuyển</span><span>Vuốt màn hình</span><span>Nhìn xung quanh</span><span>Ô chọn tầng</span><span>Nhảy tới từng tầng</span><span>Chế độ 3D</span><span>Kéo để xoay, chụm hai ngón để zoom</span></div>
+<button class="btn" id="go" disabled>Đang tải mô hình 3D…</button>
+<div id="err"></div>
+<div class="note">Mô hình minh hoạ, kích thước gần đúng theo bản vẽ concept ngày 03/10/2026. Cầu thang lầu 3 lên lầu 4 dựng theo cả hai mặt bằng: vòng quay thứ hai đi phía trên phòng giặt.</div>
+</div></div>
+<script>addEventListener("error",e=>{const el=document.getElementById("err");if(el)el.textContent="Lỗi khi tải 3D: "+e.message})</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.164.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.164.1/examples/jsm/"}}</script>
+<script type="module">
