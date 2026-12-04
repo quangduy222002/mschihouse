@@ -1,6 +1,6 @@
 # House MsChi 3D
 
-A 3D model of a townhouse for viewing in the browser (three.js). It has two modes:
+A 3D model of a townhouse for viewing in the browser (three.js + Vite). It has two modes:
 
 - **Đi bộ** (walk): first-person, with the floor-plan map in the corner.
 - **3D**: orbit the whole house, or isolate one floor.
@@ -11,27 +11,31 @@ Live page: https://quangduy222002.github.io/mschihouse/
 
 | Path | Content |
 |---|---|
-| `index.html` | The finished page, built from `src/` (GitHub Pages serves this file) |
-| `maps/` | Floor-plan images for the walk-mode map |
-| `src/p1.html` | HTML, CSS and UI |
-| `src/p2.js`, `src/p2b.js` | Renderer, procedural textures, materials, model-building helpers |
-| `src/p3h.js` | Helpers shared by the upper floors |
-| `src/p3s.js` | Shell: party walls, back wall, front facade, gate |
-| `src/p3g.js`, `src/p3m.js` | Ground floor + back garden, mezzanine |
-| `src/p3f2.js`, `src/p3f3.js`, `src/p3f4.js` | 2nd, 3rd, 4th floor (+ terrace, roof) |
-| `src/p4.js` | Rooms, spawn points, controls, walk / 3D loop |
+| `index.html` | HTML, CSS and UI; loads `src/main.js` |
+| `public/maps/` | Floor-plan images for the walk-mode map |
+| `src/core/env.js` | Renderer, scene, camera, lights, sky, floor levels |
+| `src/core/textures.js`, `src/core/materials.js` | Procedural textures and materials |
+| `src/core/state.js` | Builder state (current group, floor level, height) and collision lists |
+| `src/core/geometry.js` | Model-building helpers: walls, slabs, stairs, facades, shape cut-outs |
+| `src/core/furniture.js`, `src/core/parts.js` | Furniture, and small builders shared by the upper floors |
+| `src/model/*.js` | One `build…()` per part: shell, ground, mezzanine, floor 2–4 (+ roof), site; `house.js` runs them in order |
+| `src/app/places.js` | Rooms, floor names, spawn points |
+| `src/main.js` | Controls, HUD, mesh merging, post-processing, render loop |
 
 ## Editing
 
-Edit the files in `src/`, then run:
-
 ```bash
-./build.sh
+npm install
+npm run dev       # local server with hot reload
+npm run build     # production build in dist/
+npm run preview   # serve dist/
 ```
 
-This rebuilds `index.html`. Commit and push to `main`; GitHub Pages updates itself.
+Pushing to `main` builds and deploys through `.github/workflows/pages.yml`
+(repo Settings → Pages → Source must be **GitHub Actions**).
 
-three.js 0.164.1 loads from unpkg through an importmap, so there is no npm install or bundler. The model is built
-in code; it ships no 3D files.
+Builder state (`cur`, `LY`, `LH`) is imported read-only; change it with `level()`, `setCur()` and `setLH()`.
+The floors are built in a fixed order because textures and plants draw from one seeded random sequence;
+changing the order changes their look.
 
 Illustrative model; dimensions are approximate, taken from the concept drawings.

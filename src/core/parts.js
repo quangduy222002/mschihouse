@@ -1,3 +1,8 @@
+import * as THREE from 'three';
+import {M} from './materials.js';
+import {LH, LY, add} from './state.js';
+import {arcW, bx, circP, seg} from './geometry.js';
+
 // small builders shared by the upper floors
 // rounded top along a polyline of [x, z] points at height y (parapets, guards, spine walls)
 const cap = (pts, y, r = .04, mat = M.wall) => add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y, z))), Math.max(2, pts.length * 3), r, 10), mat), {s: false});
@@ -16,3 +21,4 @@ const mould = (x0, x1, y0, y1, z, mat = M.white) => { for (const [a, b, c, d] of
 function vaultEdges(x0, x1, z0, z1, r) { for (const [zc, t0] of [[z0 + r, Math.PI / 2], [z1 - r, 0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, x1 - x0, 20, 1, true, t0, Math.PI / 2), M.wallD); m.rotation.z = Math.PI / 2; m.position.set((x0 + x1) / 2, LY + LH - r, zc); add(m, {s: false, sh: false}); } }
 const porthole = (x, z, y, r, axis) => { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 28), M.frost); if (axis === 'z') d.rotation.y = Math.PI / 2; d.position.set(x, LY + y, z); add(d, {s: false, sh: false}); };
 
+export {cap, parapet, arcGuard, win, mould, vaultEdges, porthole};
