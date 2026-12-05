@@ -5,6 +5,7 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {$, DEG, LITE, LV, camera, canvas, renderer, scene, sun, touch} from './core/env.js';
 import {M} from './core/materials.js';
 import {G, ptLights, solids, walkable} from './core/state.js';
@@ -81,7 +82,7 @@ function updateMap() {
     mapLi = li; mImg.src = 'maps/' + MAPS[li] + '.jpg';
   }
   const r = roomAt(p); $('mFloor').textContent = r[0]; roomEl.textContent = r[1];
-  const u = (p.x + 2.4) / 16.85, v = (.45 + p.z) / 5.6;
+  const u = (p.x + 2.4) / 16.85, v = (.525 + p.z) / 5.6;
   me.style.left = Math.min(100, Math.max(0, u * 100)) + '%'; me.style.top = Math.min(100, Math.max(0, v * 100)) + '%';
   me.style.opacity = u > 1 || u < 0 ? .45 : 1;
   me.style.transform = `rotate(${Math.atan2(-Math.cos(S.yaw), -Math.sin(S.yaw))}rad)`;
@@ -178,6 +179,11 @@ function bake() {
 // Rooms and spawn points stay in plan coordinates and are converted where they are used.
 for (const g of Object.values(G)) { g.scale.z = -1; g.position.z = 4.7; }
 bake();
+// ?glb (trial): the front facade baked in Blender, lighting already in its texture, so it is drawn unlit and without AO
+if (new URLSearchParams(location.search).has('glb')) new GLTFLoader().load('models/facade.glb', ({scene: s}) => {
+  s.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshBasicMaterial({map: o.material.map, toneMapped: false}); o.userData.noAO = true; } });
+  G.shell.add(s); renderer.shadowMap.needsUpdate = true;
+});
 
 // Post: MSAA render target -> ground-truth ambient occlusion (soft contact shadows in corners) -> tone mapping output
 const Q = {hi: !LITE};

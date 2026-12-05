@@ -8,8 +8,12 @@ import {arcW, box, bx, cyl, facadeWall, hArch, hCirc, hRect, sector, seg, vshape
 export function buildShell() {
   // ================= SHELL: party walls, back wall, sculpted front facade, gate =================
   setCur(G.shell, 0);
-  box(-.02, 14.25, -.2, TOP, -.2, .1, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.wall, M.shellP];
-  box(-.02, 14.25, -.2, TOP, 4.6, 4.9, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.shellP, M.wall];
+  // ?glb: the Blender facade tops out at the terrace parapet (12.5, permit section), so the party walls step down over the terrace
+  const GLB = new URLSearchParams(location.search).has('glb');
+  for (const [x0, x1, y1] of GLB ? [[-.02, 10.45, TOP], [10.45, 13.99, 12.5], [13.99, 14.25, 2.8]] : [[-.02, 14.25, TOP]]) {   // ?glb: stop behind the baked facade, no flicker on its front
+    box(x0, x1, -.2, y1, -.2, .1, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.wall, M.shellP];
+    box(x0, x1, -.2, y1, 4.6, 4.9, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.shellP, M.wall];
+  }
   { // back wall: three tall arches over a wide white-framed glazing (kitchen), windows per floor above
     const o = new THREE.Shape(); o.moveTo(.1, -.2); o.lineTo(4.6, -.2); o.lineTo(4.6, TOP); o.lineTo(.1, TOP); o.closePath();
     facadeWall(o, [
@@ -27,7 +31,7 @@ export function buildShell() {
     // planted light well, arched balcony door, and a deep concave parapet between two fins at the top
     const cy = 14.44, r = 2.04, a = Math.atan2(15.4 - cy, 1.8);
     const o = new THREE.Shape(); o.moveTo(0, 2.8); o.lineTo(4.7, 2.8); o.lineTo(4.7, TOP); o.lineTo(4.15, TOP); o.absarc(2.35, cy, r, a, Math.PI - a, true); o.lineTo(0, TOP); o.closePath();
-    facadeWall(o, [
+    const plate = facadeWall(o, [
       {p: hCirc(3.35, 4.28, .95), glass: true, ring: [3.35, 4.28, .95]},
       {p: hRect(.1, 2.3, 2.8, 5.25)},   // open recess under the 2nd floor, outside bedroom 01's curved wall (mezzanine plan)
       // 2nd and 3rd floors are open between the corner piers (concept plans): the curved WC 02 wall is the 'drum',
@@ -35,9 +39,18 @@ export function buildShell() {
       {p: hRect(.3, 4.4, 5.55, 8.25)},
       {p: hRect(.3, 4.4, 8.55, 10.9)}
     ], 14.25, .25, M.plaster, M.bronze);
+    // ?glb: the plate comes from the Blender bake instead (blender/facade.py -> public/models/facade.glb); its collision stays
+    if (GLB) {
+      plate.removeFromParent();
+      const g = new THREE.CircleGeometry(.95, 48); g.rotateY(-Math.PI / 2); g.translate(14.125, 4.28, 3.35); add(new THREE.Mesh(g, M.glass), {sh: false});
+      const r = new THREE.Mesh(new THREE.TorusGeometry(.95, .04, 8, 64), M.bronze); r.rotation.y = Math.PI / 2; r.position.set(14.2, 4.28, 3.35); add(r, {s: false});
+    }
+    // round window bars (permit elevation, renders p4): a transom low down, a mullion above it right of centre
+    box(14.1, 14.15, 3.7, 3.75, 2.6, 4.1, M.bronze, {s: false}); box(14.1, 14.15, 3.75, 5.18, 3.62, 3.67, M.bronze, {s: false});
     { const s = new THREE.Shape(); s.moveTo(3.35, 3.38); s.absarc(3.35, 4.28, .9, -Math.PI / 2, Math.PI / 2, false); s.lineTo(3.35, 3.38); vshape(s, 'z', 13.99, .03, M.dkWood); }
     // 3rd-floor balcony on top of the drum (the 2nd floor's curved WC 02 wall, centre (11.03, 2.3)): a black bar railing
-    { const cx = 11.03, cz = 2.3, r = 2.97, a0 = 86.7 * DEG, a1 = 128.8 * DEG, n = 22;
+    // set back behind the drum's rounded lip (F3 plan: railing line r 2.85)
+    { const cx = 11.03, cz = 2.3, r = 2.85, a0 = 86.7 * DEG, a1 = 128.8 * DEG, n = 22;
       for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; cyl(cx + r * Math.sin(a), cz + r * Math.cos(a), .011, 8.4, 1.02, M.black, {s: false}, 6); }
       arcW(cx, cz, r, a0, a1, M.black, 9.4, .035, .045, {s: false});
       for (let i = 0; i < 8; i++) { const A = a0 + (a1 - a0) * i / 8, B = a0 + (a1 - a0) * (i + 1) / 8; const m = seg(cx + r * Math.sin(A), cz + r * Math.cos(A), cx + r * Math.sin(B), cz + r * Math.cos(B), 8.4, 1.0, M.glass, .05); m.visible = false; } }

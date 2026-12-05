@@ -24,7 +24,9 @@ export function buildFloor2() {
 
   // slab: the S2 hole keeps its rectangle (contract with the mezzanine stair); the WC 03 floor inside the curved wall is
   // laid back over the hole's corner (plan); the light well stays open
-  slab(5.4, rectP(0, 14, 0, 4.7), [rectP(3.3, 6.2, 2.45, 4.55), rectP(6.3, 10.3, .12, 1.35)], M.wood);
+  // the slab's front edge follows the drum (WC 02 wall, outer face r 2.97), so the cove under it shows from the street
+  const f2a0 = 86.7 * DEG, f2Drum = [...circP(11.03, 2.3, 2.97, 12, 128.8 * DEG, f2a0), [11.03 + 2.97 * Math.sin(f2a0), 2.3 + 2.97 * Math.cos(f2a0)]];
+  slab(5.4, [[0, 0], [14, 0], [14, .15], ...f2Drum, [14, 4.7], [0, 4.7]], [rectP(3.3, 6.2, 2.45, 4.55), rectP(6.3, 10.3, .12, 1.35)], M.wood);
   slab(5.4, [[3.3, 4.55], [3.45, 4.55], ...circP(4.5, 3.58, 1.05, 12, -Math.PI / 2, -Math.PI), [4.5, 2.53], [4.5, 2.45], [3.3, 2.45]], [], f2M.gfl);
   patch(0, 2.4, .1, 4.6, M.gwood); patch(2.4, 6.25, .1, 1.5, M.gwood); patch(4.6, 6.25, 1.5, 2.55, M.gwood);
   patch(2.44, 3.45, 1.58, 4.57, f2M.gfl); patch(3.45, 4.55, 1.58, 2.55, f2M.gfl);

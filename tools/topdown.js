@@ -40,8 +40,8 @@ const SCALE = +(process.env.SCALE || 1), CUT = +(process.env.CUT || 1.25);
         const {THREE, renderer, scene} = window.__T;
         const img = new Image(); img.src = plan; await img.decode();
         const W = Math.round(img.width * scale), H = Math.round(img.height * scale);
-        // the plan images span x -2.4..14.45 and, in plan coordinates, 5.15 m above to .45 m below the house
-        const cam = new THREE.OrthographicCamera(-2.4, 14.45, .45, -5.15, .1, 200);
+        // the plan images span x -2.4..14.45 and, in plan coordinates, 5.225 m above to .375 m below the house
+        const cam = new THREE.OrthographicCamera(-2.4, 14.45, .525, -5.075, .1, 200);
         cam.position.set(0, 60, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
         const rt = new THREE.WebGLRenderTarget(W, H);
         renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), lv + cut), new THREE.Plane(new THREE.Vector3(0, 1, 0), -(lv - .25))];

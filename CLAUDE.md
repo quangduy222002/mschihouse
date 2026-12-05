@@ -41,7 +41,7 @@ House MsChi 3D is a three.js model of a townhouse built with Vite, deployed to G
   - In `w(x1, z1, x2, z2, gaps)` a door's hinge is at the start of its gap.
   - In `sector`/`arcW`, x = cx + r·sin a and z = cz + r·cos a.
 - `public/maps/*.jpg` are the concept plan crops used by the walk-mode map and by the overlay check.
-  - They span x −2.4…14.45 and z 5.15 (top of the image) to −.45.
+  - They span x −2.4…14.45 and z 5.225 (top of the image) to −.375.
 
 ## Checks
 

@@ -136,6 +136,7 @@ function facadeWall(outline, holes, xFace, t, mat, frameMat = M.black) {
       if (r > .6) for (const a of [-50, 50]) { const mm = new THREE.Mesh(new THREE.BoxGeometry(.06, r, .04), frameMat); mm.position.set(xm, ys + Math.cos(a * DEG) * r / 2, c + Math.sin(a * DEG) * r / 2); mm.rotation.x = a * DEG; add(mm, o); }
     } else if (d.t === 'c') box(xm - .03, xm + .03, d.cy - .02, d.cy + .02, d.cz - d.r, d.cz + d.r, M.oak, o);
   }
+  return m;
 }
 
 // stairs: treads placed along a centre path of lines and arcs (arc points: x = cx + r sin a, z = cz + r cos a);

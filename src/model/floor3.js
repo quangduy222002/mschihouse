@@ -30,9 +30,12 @@ export function buildFloor3() {
   const f3_S3plan = true;
   const s3Hole = f3_S3plan ? [[6.2, 4.55], [4.45, 4.55], ...circP(4.45, 2.6, 1.95, 12, 0, -Math.PI / 2).slice(1), [2.5, 2.6], [3.45, 2.6], ...circP(4.45, 2.6, 1.0, 10, -Math.PI / 2, 0).slice(1), [4.45, 3.6], [6.2, 3.6]]
     : [[6.2, 4.55], [3.7, 4.55], ...circP(3.7, 3.05, 1.5, 10, 0, -Math.PI / 2).slice(1), [2.2, 3.05], [2.2, 2.55], [3.15, 2.55], [3.15, 3.05], ...circP(3.7, 3.05, .55, 8, -Math.PI / 2, 0).slice(1), [3.7, 3.6], [6.2, 3.6]];
-  // the plan's dashed quarter at the front: an opening onto the planted light well (the tree grows up through it)
-  const f3Void = [[12.82, 2.62], ...circP(12.82, 2.62, 1.17, 12, 0, Math.PI / 2), [13.99, 2.62]];
-  slab(8.4, rectP(0, 14, 0, 4.7), [s3Hole, rectP(6.3, 10.3, .12, 1.35), f3Void], M.wood);
+  // the plan's dashed area at the front: open onto the planted light well (the tree grows up through it), from the
+  // closet's glazed wall to the facade and from the balcony to the wedge planter, so no slab edge shows in the facade opening
+  const f3Void = [[14, 2.62], [12.82, 2.62], [12.82, 4.33], [14, 4.33]];   // a notch in the slab's front edge
+  // the slab stops at the curved railing on top of the drum (shell.js: centre (11.03, 2.3), r 2.97, 86.7°-128.8°)
+  const f3a0 = 86.7 * Math.PI / 180, f3Rail = [...circP(11.03, 2.3, 2.97, 12, 128.8 * Math.PI / 180, f3a0), [11.03 + 2.97 * Math.sin(f3a0), 2.3 + 2.97 * Math.cos(f3a0)]];
+  slab(8.4, [[0, 0], [14, 0], [14, .18], ...f3Rail, ...f3Void, [14, 4.7], [0, 4.7]], [s3Hole, rectP(6.3, 10.3, .12, 1.35)], M.wood);
   patch(10.45, 12.75, .1, 1.4, M.tile);
   if (f3_S3plan) { parapet(4.45, 3.6, 6.15, 3.6); arcW(4.45, 2.6, 1.0, -Math.PI / 2, 0, M.wall, LY, 1.0, .08); arcW(4.45, 2.6, 1.97, -Math.PI / 2, 0, M.wall, LY - .15, LH + .15, .1); }
   else { parapet(3.7, 3.6, 6.15, 3.6); arcW(3.7, 3.05, .55, -Math.PI / 2, 0, M.wall, LY, 1.0, .08); parapet(3.15, 2.6, 3.15, 3.05);
@@ -145,10 +148,8 @@ export function buildFloor3() {
   bx(12.85, 12.97, .012, .016, 1.94, 2.06, M.chrome, {s: false, sh: false}); shower(13.0, 1.95); cyl(13.3, 1.72, .03, LY + 1.0, .12, M.chrome, {s: false}, 10);
   // loggia between the closet / WC and the front: tiled floor, a planter on the party wall with a curved end, a wedge
   // planter on the other party wall
-  patch(12.55, 14.0, .1, 2.62, M.tile, .004); patch(12.55, 12.82, 2.62, 4.6, M.tile, .004);
-  for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI / 2; cyl(12.82 + 1.2 * Math.sin(a), 2.62 + 1.2 * Math.cos(a), .011, LY, 1.0, M.black, {s: false}, 6); }
-  arcW(12.82, 2.62, 1.2, 0, Math.PI / 2, M.black, LY + 1.0, .035, .045, {s: false});
-  for (let i = 0; i < 6; i++) { const a0 = i / 6 * Math.PI / 2, a1 = (i + 1) / 6 * Math.PI / 2; const m = seg(12.82 + 1.2 * Math.sin(a0), 2.62 + 1.2 * Math.cos(a0), 12.82 + 1.2 * Math.sin(a1), 2.62 + 1.2 * Math.cos(a1), LY, 1.0, M.glass, .05); m.visible = false; }
+  { const g = new THREE.ShapeGeometry(poly([[12.55, .1], [14, .1], [14, .18], ...f3Rail, [14, 2.62], [12.55, 2.62]])); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.tile); m.position.y = LY + .004; add(m, {s: false, sh: false}); } patch(12.55, 12.82, 2.62, 4.6, M.tile, .004);
+  seg(12.82, 2.62, 14.0, 2.62, LY, 1.0, M.glass, .02, {sh: false});   // frameless glass guard along the light well
   f3_fill([[12.55, 4.6], [13.85, 4.6], [13.85, 4.52], [13.6, 4.4], [13.2, 4.33], [12.55, 4.33]], 0, .9);
   f3_fill([[12.65, 4.55], [13.8, 4.55], [13.55, 4.45], [13.2, 4.39], [12.65, 4.39]], .82, .86, M.soil, {s: false});
   f3_fill([[12.42, .1], [14.0, .1], [14.0, .18], [12.82, .46], [12.42, .46]], 0, .9);

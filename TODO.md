@@ -1,6 +1,6 @@
 # Việc cần làm: House MsChi 3D
 
-Cập nhật 04/12/2026. Hai bước đã xong:
+Cập nhật 05/12/2026. Hai bước đã xong:
 - Rà cả 5 tầng: đối chiếu với mặt bằng concept bằng ảnh chồng top-down và dựng đủ các vật thể có trên bản vẽ, sau đó đối chiếu với render.
 - Sửa mặt tiền: đưa khối trụ lầu 2 vào trong ranh đất.
 
@@ -18,8 +18,9 @@ Toạ độ ghi bên dưới là toạ độ trong code (xem CLAUDE.md):
 - [ ] **Bo cong các ô mở ở lầu 2 và lầu 3.** Render trang 3–5 có vòm lõm cong ở chân khối trụ (ngay trên hốc tầng lửng)
   và mép trên ban công lầu 3 cũng cong. Hiện các ô mở vẫn là hình chữ nhật: `hRect(.3, 4.4, 5.55, 8.25)` và
   `hRect(.3, 4.4, 8.55, 10.9)`.
-- [ ] **Cắt sàn lầu 3 theo lan can cong** ở mặt trên khối trụ (tâm (11.03, 2.3), r 2.97, góc 86.7°–128.8°). Bên ngoài
-  lan can vẫn còn một dải sàn thừa. Phần sàn này nằm trong `src/model/floor3.js`.
+- [x] **Cắt sàn lầu 3 theo lan can cong** ở mặt trên khối trụ (tâm (11.03, 2.3), r 2.97, góc 86.7°–128.8°). Bên ngoài
+  lan can vẫn còn một dải sàn thừa. Phần sàn này nằm trong `src/model/floor3.js`. Đã cắt sàn và lớp gạch lô gia theo
+  cung lan can (05/12).
 - [ ] **Lỗ thông tầng phía trước lầu 3** (¼ hình tròn, tâm (12.82, 2.62), r 1.17): cây từ bồn lầu 2 mọc xuyên lên đây.
   - Cần xem render trang 3–4 để quyết định sàn sân thượng lầu 4 có phải khoét lỗ cho cây đi tiếp lên không.
   - Hiện lầu 4 có bồn cây tròn riêng, tâm (13.84, 3.45).
@@ -27,14 +28,15 @@ Toạ độ ghi bên dưới là toạ độ trong code (xem CLAUDE.md):
 
 ## Chế độ đi bộ (`src/app/places.js`, `src/main.js`)
 
-- [ ] **SPOTS:** vài điểm xuất phát đang nhìn thẳng vào tường hoặc cửa. Ví dụ: điểm "Lầu 4" nhìn vào cửa phòng làm việc.
-  Cần chỉnh hướng nhìn.
+- [x] **SPOTS:** vài điểm xuất phát đang nhìn thẳng vào tường hoặc cửa. Ví dụ: điểm "Lầu 4" nhìn vào cửa phòng làm việc.
+  Cần chỉnh hướng nhìn. Đã rà cả 7 điểm (05/12): chỉ điểm "Lầu 4" phải sửa; giờ đứng cuối hành lang (2.1, 4.3) nhìn dọc
+  về phía cầu thang.
 - [ ] **ROOMS** (tên phòng hiện ở góc màn hình): rà lại sau khi tường đã đổi.
-  - Trệt: WC 01, sảnh, gara.
-  - Lầu 2: tường WC 03 mới ở x 2.40, z 1.53.
-  - Lầu 4: tường cong chữ S của phòng làm việc.
-- [ ] **Bản đồ lệch khoảng 8 cm theo trục z.** Trên ảnh mặt bằng, mặt trong của tường biên nằm ở z ≈ .03 / 4.52, còn
-  trong model là .1 / 4.6. Cần chỉnh lại khung cắt `maps/*.jpg` hoặc công thức trong `updateMap` (`src/main.js`).
+  - [x] Trệt: WC 01 khớp tường (9.01–11.63, z 3.55); sảnh và gara khớp vách kính x 12.76.
+  - [x] Lầu 2: WC 03 từ z 1.53, closet tới z 2.55 (tường lỗ cầu thang).
+  - [ ] Lầu 4: tường cong chữ S của phòng làm việc (tên phòng dùng hình chữ nhật, góc ngoài chữ S vẫn hiện "Phòng làm việc").
+- [x] **Bản đồ lệch khoảng 8 cm theo trục z.** Trên ảnh mặt bằng, mặt trong của tường biên nằm ở z ≈ .03 / 4.52, còn
+  trong model là .1 / 4.6. Đã dời khung ảnh 7.5 cm (z 5.225 … −.375) trong `updateMap` và `tools/topdown.js` (05/12).
 
 ## Chỗ khác bản vẽ: cần khách xác nhận
 

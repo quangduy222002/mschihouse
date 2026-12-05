@@ -6,6 +6,9 @@ import {A, C, R, box, bx, circP, cyl, holes, lamps, lintel, patch, poly, rb, rec
 import {bed2, books, chair, curtain, monitor, shower, toilet, tree} from '../core/furniture.js';
 import {arcGuard, parapet, porthole, win} from '../core/parts.js';
 
+// ?glb: the Blender facade is the terrace's front parapet (its U cut and curved wall), so the tiled one goes
+const GLB = new URLSearchParams(location.search).has('glb');
+
 export function buildFloor4() {
   // ================= 4TH FLOOR (+11.40) + TERRACE =================
   // f4 helpers: a smooth path through [x, z] points, a wall of thickness t along it (off shifts it sideways, + = left
@@ -28,7 +31,9 @@ export function buildFloor4() {
   const f4_scurve = f4_path([[6.23, 1.37], [6.21, 1.15], [6.15, .95], [6.05, .78], [5.93, .64], [5.78, .53], [5.55, .445], [5.35, .385], [5.19, .32], [5.09, .22], [5.05, .1]], 36);
 
   level('F4', 4);
-  slab(11.4, rectP(0, 14, 0, 4.7), [[[.28, 3.06], [1.31, 3.06], [1.31, 1.97], [2.23, 1.97], [2.23, 1.2], ...circP(1.255, 1.2, .975, 18, Math.PI / 2, 1.5 * Math.PI).slice(1), [.28, 1.2]], f4_well], M.wood);
+  // the slab's front edge follows the terrace's curved wall (plan 'tail', below), which carries the facade's scoop
+  const f4_front = [[13.97, 2.36], [13.93, 1.8], [13.84, 1.35], [13.68, .92], [13.48, .55], [13.25, .25], [13.08, .13]].reverse().map(([x, z]) => [x + .1, z]);
+  slab(11.4, [[0, 0], [13.18, 0], ...f4_front, [14, 2.36], [14, 4.7], [0, 4.7]], [[[.28, 3.06], [1.31, 3.06], [1.31, 1.97], [2.23, 1.97], [2.23, 1.2], ...circP(1.255, 1.2, .975, 18, Math.PI / 2, 1.5 * Math.PI).slice(1), [.28, 1.2]], f4_well], M.wood);
   patch(10.45, 14.0, .13, 4.5, M.terraF); patch(2.45, 6.09, 3.16, 4.6, M.greT);
 
   // ---------- hall + treadmill + stair hole ----------
@@ -135,13 +140,15 @@ export function buildFloor4() {
 
   // ---------- terrace ----------
   // tiled parapets (plan: inner faces z .13 and 4.5); round planter and a curved planter tail at the front (plan)
-  skin(10.5, 14.0, .1, .13, 1.1, M.terraW); skin(10.5, 14.0, 4.5, 4.6, 1.1, M.terraW); skin(13.96, 14.0, .13, 4.5, 1.0, M.terraW);
-  sector(13.84, 3.45, 1.04, 1.15, -Math.PI - .14, .14, 0, 1.1, M.terraW); sector(13.84, 3.45, 1.02, 1.17, -Math.PI - .14, .14, 1.1, 1.13, M.greige, {s: false});
-  sector(13.84, 3.45, 0, 1.04, -Math.PI - .14, .14, .9, .92, M.soil, {s: false}); bx(13.84, 13.96, .9, .92, 2.41, 4.5, M.soil, {s: false});
-  tree(13.55, 3.5, LY + .92, 2.1, true);
+  skin(10.5, 14.0, .1, .13, 1.1, M.terraW); skin(10.5, 14.0, 4.5, 4.6, 1.1, M.terraW); if (!GLB) skin(13.96, 14.0, .13, 4.5, 1.0, M.terraW);
+  // ?glb: the planter sits low behind the facade's U cut (renders p3, p5: a plaster rim, the tree above it)
+  const pH = GLB ? .45 : 1.1, pM = GLB ? M.wall : M.terraW;
+  sector(13.84, 3.45, 1.04, 1.15, -Math.PI - .14, .14, 0, pH, pM); sector(13.84, 3.45, 1.02, 1.17, -Math.PI - .14, .14, pH, pH + .03, M.greige, {s: false});
+  sector(13.84, 3.45, 0, 1.04, -Math.PI - .14, .14, pH - .2, pH - .18, M.soil, {s: false}); bx(13.84, 13.96, pH - .2, pH - .18, 2.41, 4.5, M.soil, {s: false});
+  tree(13.55, 3.5, LY + pH - .18, 2.1, true);
   const f4_tail = f4_path([[13.97, 2.36], [13.93, 1.8], [13.84, 1.35], [13.68, .92], [13.48, .55], [13.25, .25], [13.08, .13]], 24);
   f4_band(f4_tail, .1, 0, 1.1, M.terraW); f4_band(f4_tail, .14, 1.1, .03, M.greige, 0, {s: false});
-  f4_prism([...f4_tail, [13.96, .13], [13.96, 2.36]], .85, .02, M.soil, {s: false});
+  if (!GLB) f4_prism([...f4_tail, [13.96, .13], [13.96, 2.36]], .85, .02, M.soil, {s: false});   // with ?glb this strip is outside the facade
   for (const [x, z, s] of [[13.75, 1.9, .3], [13.7, 1.3, .26], [13.62, .8, .24], [13.8, .55, .22], [13.25, 2.9, .3], [13.4, 4.1, .28], [14.0 - .25, 3.0, .26]]) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), M.leaf2); b.scale.y = .8; b.position.set(x, LY + (z < 2.4 ? .87 : .94) + s * .5, z); add(b, {s: false}); }
   cyl(10.95, .6, .38, LY, .6, M.potT, {}, 28, .42); tree(10.95, .6, LY + .6, 3.0, true);
@@ -159,12 +166,14 @@ export function buildFloor4() {
     cyl(4.55, 3.85, .32, 14.86, .02, M.glass, {s: false, sh: false}, 24);
     const t = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1.5, 24), M.chrome); t.rotation.x = Math.PI / 2; t.position.set(3.6, 15.5, 2.6); add(t);
     for (const x of [6.6, 8.4]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, .04, 1.0), std(0x1d2a3a, {metalness: .6, roughness: .2})); p.position.set(x, 15.3, 3.4); p.rotation.x = -.25; add(p); }
-    // canopy: a curved slab over the terrace with a round opening filled by radial slats
-    const pts = [[10.45, .1], [12.9, .1]]; for (let i = 1; i < 24; i++) { const a = Math.PI - Math.PI * i / 24; pts.push([12.9 + .75 * Math.sin(a), 2.35 + 2.25 * Math.cos(a)]); } pts.push([12.9, 4.6], [10.45, 4.6]);
-    const s = poly(pts); const h = new THREE.Path(); circP(12.0, 2.35, 1.05, 40).forEach(([x, z], i) => i ? h.lineTo(x, -z) : h.moveTo(x, -z)); s.holes.push(h);
-    const g = new THREE.ExtrudeGeometry(s, {depth: .2, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.plaster); m.position.y = 14.65; add(m, {s: false});
-    for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, sl = new THREE.Mesh(new THREE.BoxGeometry(.82, .1, .035), M.white); sl.position.set(12.0 + .64 * Math.sin(a), 14.78, 2.35 + .64 * Math.cos(a)); sl.rotation.y = a - Math.PI / 2; add(sl, {s: false}); }
-    cyl(12.0, 2.35, .24, 14.72, .12, M.white, {s: false}, 24); cyl(12.0, 2.35, 1.05, 14.86, .01, M.glass, {s: false, sh: false}, 40);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; cyl(12.0 + 1.2 * Math.sin(a), 2.35 + 1.2 * Math.cos(a), .035, 14.55, .1, M.dark, {s: false, sh: false}, 10); }
+    // canopy: a curved slab over the terrace with a round opening filled by radial slats. ?glb: left out, the street view of the renders shows only sky over the facade's top (12.5)
+    if (!GLB) {
+      const pts = [[10.45, .1], [12.9, .1]]; for (let i = 1; i < 24; i++) { const a = Math.PI - Math.PI * i / 24; pts.push([12.9 + .75 * Math.sin(a), 2.35 + 2.25 * Math.cos(a)]); } pts.push([12.9, 4.6], [10.45, 4.6]);
+      const s = poly(pts); const h = new THREE.Path(); circP(12.0, 2.35, 1.05, 40).forEach(([x, z], i) => i ? h.lineTo(x, -z) : h.moveTo(x, -z)); s.holes.push(h);
+      const g = new THREE.ExtrudeGeometry(s, {depth: .2, bevelEnabled: false, curveSegments: 2}); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, M.plaster); m.position.y = 14.65; add(m, {s: false});
+      for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, sl = new THREE.Mesh(new THREE.BoxGeometry(.82, .1, .035), M.white); sl.position.set(12.0 + .64 * Math.sin(a), 14.78, 2.35 + .64 * Math.cos(a)); sl.rotation.y = a - Math.PI / 2; add(sl, {s: false}); }
+      cyl(12.0, 2.35, .24, 14.72, .12, M.white, {s: false}, 24); cyl(12.0, 2.35, 1.05, 14.86, .01, M.glass, {s: false, sh: false}, 40);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; cyl(12.0 + 1.2 * Math.sin(a), 2.35 + 1.2 * Math.cos(a), .035, 14.55, .1, M.dark, {s: false, sh: false}, 10); }
+    }
   }
 }
