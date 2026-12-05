@@ -40,6 +40,14 @@ House MsChi 3D is a three.js model of a townhouse built with Vite, deployed to G
 - Helpers are in `src/core/geometry.js`, `furniture.js` and `parts.js`.
   - In `w(x1, z1, x2, z2, gaps)` a door's hinge is at the start of its gap.
   - In `sector`/`arcW`, x = cx + r·sin a and z = cz + r·cos a.
+- The front facade is not JS: `blender/facade.py` builds it in Blender, bakes the lighting and writes
+  `public/models/facade.glb`, which `main.js` draws unlit. Its shapes are drawn as (u, v) = (code z, height).
+  - `shell.js` still builds the JS facade plate, but only for collision; it is removed from the scene.
+  - All plaster pieces are boolean-unioned into one mass and bevelled, so the facade reads as one seamless body
+    (renders); keep new plaster pieces closed meshes so the union works.
+  - The facade tops out at 12.5 (permit section), so the party walls step down over the terrace.
+  - After editing it, rebake (`Blender -b -P blender/facade.py`) and check it with the blender-asset-qa skill
+    (no visible z-fighting).
 - `public/maps/*.jpg` are the concept plan crops used by the walk-mode map and by the overlay check.
   - They span x −2.4…14.45 and z 5.225 (top of the image) to −.375.
 

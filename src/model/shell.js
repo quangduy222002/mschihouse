@@ -8,9 +8,9 @@ import {arcW, box, bx, cyl, facadeWall, hArch, hCirc, hRect, sector, seg, vshape
 export function buildShell() {
   // ================= SHELL: party walls, back wall, sculpted front facade, gate =================
   setCur(G.shell, 0);
-  // ?glb: the Blender facade tops out at the terrace parapet (12.5, permit section), so the party walls step down over the terrace
-  const GLB = new URLSearchParams(location.search).has('glb');
-  for (const [x0, x1, y1] of GLB ? [[-.02, 10.45, TOP], [10.45, 13.99, 12.5], [13.99, 14.25, 2.8]] : [[-.02, 14.25, TOP]]) {   // ?glb: stop behind the baked facade, no flicker on its front
+  // the baked facade (main.js) tops out at the terrace parapet (12.5, permit section), so the party walls step down over
+  // the terrace, and stop behind the facade above the gate (no flicker on its front)
+  for (const [x0, x1, y1] of [[-.02, 10.45, TOP], [10.45, 13.99, 12.5], [13.99, 14.25, 2.8]]) {
     box(x0, x1, -.2, y1, -.2, .1, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.wall, M.shellP];
     box(x0, x1, -.2, y1, 4.6, 4.9, M.shellP).material = [M.shellP, M.shellP, M.shellP, M.shellP, M.shellP, M.wall];
   }
@@ -39,10 +39,11 @@ export function buildShell() {
       {p: hRect(.3, 4.4, 5.55, 8.25)},
       {p: hRect(.3, 4.4, 8.55, 10.9)}
     ], 14.25, .25, M.plaster, M.bronze);
-    // ?glb: the plate comes from the Blender bake instead (blender/facade.py -> public/models/facade.glb); its collision stays
-    if (GLB) {
-      plate.removeFromParent();
-      const g = new THREE.CircleGeometry(.95, 48); g.rotateY(-Math.PI / 2); g.translate(14.125, 4.28, 3.35); add(new THREE.Mesh(g, M.glass), {sh: false});
+    // the plate is drawn by the Blender bake (blender/facade.py -> public/models/facade.glb); only its collision stays
+    plate.removeFromParent();
+    // the round window's glass reads dark from the street (renders p3-4): tinted, half see-through
+    const tint = new THREE.MeshStandardMaterial({color: 0x232a2f, transparent: true, opacity: .6, roughness: .05, metalness: .5, depthWrite: false, side: THREE.DoubleSide});
+    { const g = new THREE.CircleGeometry(.95, 48); g.rotateY(-Math.PI / 2); g.translate(14.125, 4.28, 3.35); add(new THREE.Mesh(g, tint), {sh: false});
       const r = new THREE.Mesh(new THREE.TorusGeometry(.95, .04, 8, 64), M.bronze); r.rotation.y = Math.PI / 2; r.position.set(14.2, 4.28, 3.35); add(r, {s: false});
     }
     // round window bars (permit elevation, renders p4): a transom low down, a mullion above it right of centre
@@ -62,7 +63,7 @@ export function buildShell() {
     for (let i = 0; i < 5; i++) leaf(.32 + i * .25, .5, i % 2 ? .52 : -.52, 14.365, M.mesh);
     leaf(3.72, 1.48, Math.PI / 2, 14.12, gateH);
     box(14.07, 14.17, -.15, 2.62, 2.92, 2.98, frameG); box(14.07, 14.17, -.15, 2.62, .2, .26, frameG); box(14.07, 14.17, -.15, 2.62, 4.42, 4.48, frameG);
-    box(14.0, 14.25, 2.45, 2.8, .1, 4.6, frameG); box(14.0, 14.7, 2.8, 2.88, .1, 4.6, M.plaster);
+    box(14.0, 14.25, 2.45, 2.8, .1, 4.6, M.plaster); box(14.0, 14.7, 2.8, 2.88, .1, 4.6, M.plaster);   // plaster fascia and canopy over the gate (renders p3-4)
     for (const z of [1.2, 3.4]) cyl(14.45, z, .05, 2.77, .02, M.lamp, {s: false, sh: false}, 16);
     // bench with a tiled base and a rounded timber seat, cactus bed at its end (as in the renders)
     // bench against the fixed panel (plan: z 2.9-4.1, 0.45 deep): tiled base, dark timber seat with a rounded end; cactus bed

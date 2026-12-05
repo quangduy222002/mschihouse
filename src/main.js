@@ -179,8 +179,8 @@ function bake() {
 // Rooms and spawn points stay in plan coordinates and are converted where they are used.
 for (const g of Object.values(G)) { g.scale.z = -1; g.position.z = 4.7; }
 bake();
-// ?glb (trial): the front facade baked in Blender, lighting already in its texture, so it is drawn unlit and without AO
-if (new URLSearchParams(location.search).has('glb')) new GLTFLoader().load('models/facade.glb', ({scene: s}) => {
+// the front facade, built and light-baked in Blender (blender/facade.py): drawn unlit and without AO
+new GLTFLoader().load('models/facade.glb', ({scene: s}) => {
   s.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshBasicMaterial({map: o.material.map, toneMapped: false}); o.userData.noAO = true; } });
   G.shell.add(s); renderer.shadowMap.needsUpdate = true;
 });

@@ -20,7 +20,8 @@ Live page: https://quangduy222002.github.io/mschihouse/
 | `src/core/furniture.js`, `src/core/parts.js` | Furniture, and small builders shared by the upper floors |
 | `src/model/*.js` | One `build…()` per part: shell, ground, mezzanine, floor 2–4 (+ roof), site; `house.js` runs them in order |
 | `src/app/places.js` | Rooms, floor names, spawn points |
-| `src/main.js` | Controls, HUD, mesh merging, post-processing, render loop |
+| `src/main.js` | Controls, HUD, mesh merging, post-processing, render loop; loads the baked facade |
+| `blender/facade.py` | Front facade built and light-baked in Blender → `public/models/facade.glb` |
 
 Open tasks: see `TODO.md`. To check a floor against its plan, run `node tools/topdown.js f2`. It writes
 `out/top-f2.png`: the plan lines in red over a top-down cut of the model.
@@ -36,6 +37,12 @@ npm run preview   # serve dist/
 
 Pushing to `main` builds and deploys through `.github/workflows/pages.yml`
 (repo Settings → Pages → Source must be **GitHub Actions**).
+
+After changing `blender/facade.py`, rebuild the facade (Blender 5.3, ~1.5 min on a Mac GPU) and commit the GLB:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/facade.py
+```
 
 Builder state (`cur`, `LY`, `LH`) is imported read-only; change it with `level()`, `setCur()` and `setLH()`.
 The floors are built in a fixed order because textures and plants draw from one seeded random sequence;

@@ -106,8 +106,9 @@ pier_l = plate('pier_l', [(0, 2.8), (.5, 2.8), (.5, 11.74), (.24, TOPF), (0, TOP
 U = ell(3.485, TOPF, 1.015, TOPF - 11.9, 0, -PI, 48)               # down to 11.9, just over the terrace planter's rim (11.85)
 right_out = [(2.3, 2.8), (4.7, 2.8), (4.7, TOPF)] + U + [(2.47, 6.0), (2.3, 6.0)]
 circle = [(3.35 + .95 * math.cos(2 * PI * i / 72), 4.28 + .95 * math.sin(2 * PI * i / 72)) for i in range(72)]
-well = ([(2.6, 6.0), (4.35, 6.0), (4.35, 7.8)] + rnd((3.95, 7.8), .4, 0, PI / 2, 6)[1:] + [(3.95, 8.95)]
-        + rnd((3.6, 8.95), .35, 0, PI / 2, 8)[1:] + rnd((2.95, 8.95), .35, PI / 2, PI, 8)[1:])
+# (render p3: the opening narrows at the 3rd-floor balcony lip, 8.4, to an upper box u 2.6-4.11, top 9.15)
+well = ([(2.6, 6.0), (4.35, 6.0), (4.35, 8.16)] + rnd((4.11, 8.16), .24, 0, PI / 2, 6)[1:] + [(4.11, 8.85)]
+        + rnd((3.81, 8.85), .3, 0, PI / 2, 8)[1:] + rnd((2.9, 8.85), .3, PI / 2, PI, 8)[1:])
 right = plate('right', right_out, [circle[::-1], well[::-1]])
 
 # ================= the mezzanine cove: from the arch on the facade plane up to the foot of the 2nd-floor drum =========
@@ -126,6 +127,8 @@ drum('drum_f2', C2, R2, math.radians(86.7), math.radians(128.8), LV[2], LV[3] - 
 lip = [[P(*arcpt(C2, r, a)[:1], y, arcpt(C2, r, a)[1]) for a in [math.radians(85 + (128.8 - 85) * i / 41) for i in range(42)]]   # from 85°: the end is buried in the right fin
        for (r, y) in ((R2, LV[3] - .03), (R2 + .015, LV[3] + .02), (R2 + .01, LV[3] + .07), (R2 - .02, LV[3] + .1), (R2 - .16, LV[3] + .1))]
 grid('lip', lip)
+# the 2nd-floor drum's left end sits .6 m behind the left pier: a plaster return closes the slit between them (render p3)
+box('fill_f2', 13.3, 14.05, LV[2], LV[3] - .02, .42, .52, keep=True)
 drum('drum_mez', (12.5, 2.37), 1.515, math.radians(88), math.radians(168), LV[1], LV[2])
 drum('drum_f3', (12.46, 2.6), 1.425, PI / 2, PI, LV[3], LV[4] - SL)
 # slot window in the mezzanine drum (renders p3-4)
@@ -217,12 +220,22 @@ for o in export:
     if o.name.startswith(('cove', 'scoop', 'drum', 'lip')):
         sm = o.modifiers.new('solid', 'SOLIDIFY'); sm.thickness = .08 if o.name == 'cove' else .04; sm.offset = -1 if o.name == 'scoop' else 0
         bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='solid')
-# UVs per piece (plates bevelled first), so curved pieces stay whole islands; then one mesh, packed together
+# one plaster mass, as in the renders: boolean-union every plaster piece into the left pier, so there are no inner
+# faces, overlaps or seams where pieces meet; the bevel below then rounds the creases where they meet
+mass = [o for o in export if not o.name.startswith(('cap', 'slot')) and o is not pier_l]
+for o in mass:
+    for q in scn.objects: q.select_set(False)
+    bpy.context.view_layer.objects.active = pier_l; pier_l.select_set(True)
+    bo = pier_l.modifiers.new('u', 'BOOLEAN'); bo.operation = 'UNION'; bo.object = o; bo.solver = 'EXACT'
+    bpy.ops.object.modifier_apply(modifier='u')
+    export.remove(o); bpy.data.objects.remove(o)
+pier_l.name = 'mass'
+# UVs per piece (the mass bevelled first), then one mesh, packed together
 for o in export:
     for q in scn.objects: q.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active = o
-    if o.name in ('pier_l', 'right'):
-        bev = o.modifiers.new('bevel', 'BEVEL'); bev.width = .025; bev.segments = 3; bev.limit_method = 'ANGLE'; bev.angle_limit = math.radians(50)
+    if o.name == 'mass':
+        bev = o.modifiers.new('bevel', 'BEVEL'); bev.width = .03; bev.segments = 3; bev.use_clamp_overlap = True; bev.limit_method = 'ANGLE'; bev.angle_limit = math.radians(50)
         bpy.ops.object.modifier_apply(modifier='bevel')
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.remove_doubles(threshold=.0005); bpy.ops.mesh.normals_make_consistent(inside=False)

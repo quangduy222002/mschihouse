@@ -4,7 +4,7 @@ import {rep, texArt, texBrick, texDot, texFabric, texFlute, texGreige, texGrid, 
 // ---------- materials (palette taken from the renders) ----------
 const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .85}, o));
 const M = {
-  plaster: std(0xffffff, {map: rep(texPlaster, .35), roughness: .95}), shellP: std(0xffffff, {map: texPlaster, roughness: .95}),
+  plaster: std(0xffffff, {map: rep(texPlaster, .35), roughness: .95}), shellP: std(0xf0f3ff, {map: texPlaster, roughness: .95}),   /* cool tint: matches the baked facade */
   wall: std(0xf2ede6, {roughness: .92}), ceil: std(0xf7f4ef), skirt: std(0xe9e2d8, {roughness: .6}),
   wood: std(0xffffff, {map: texWood, roughness: .5}), terr: std(0xffffff, {map: texTerr, roughness: .35, metalness: .02}),
   tile: std(0xffffff, {map: texTile, roughness: .25}), mosaic: std(0xffffff, {map: texMosaic, roughness: .25}), pinkT: std(0xffffff, {map: texPinkT, roughness: .3}),
