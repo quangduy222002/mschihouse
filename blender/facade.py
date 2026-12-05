@@ -101,34 +101,58 @@ def drum(name, c, r, a0, a1, y0, y1, n=40, keep=True):
 # left pier: full height, the top a short flat then a slope down to where the terrace's curved wall meets it
 pier_l = plate('pier_l', [(0, 2.8), (.5, 2.8), (.5, 11.74), (.24, TOPF), (0, TOPF)])
 
-# right part: the mezzanine wall with the round window, the planter edge of the light well, the wall over the light
-# well with a round-cornered opening (2nd floor light well, narrowing at the 3rd floor), the U cut at the top
-U = ell(3.485, TOPF, 1.015, TOPF - 11.9, 0, -PI, 48)               # down to 11.9, just over the terrace planter's rim (11.85)
-right_out = [(2.3, 2.8), (4.7, 2.8), (4.7, TOPF)] + U + [(2.47, 6.0), (2.3, 6.0)]
+# right part: the mezzanine wall with the round window, then over the planter ledge (6.0) the light well, open to the
+# street up to the top; only a thin fin stays on the right (renders p3, p5; the 2nd-floor drum runs on to u 3.3)
+right_out = [(2.3, 2.8), (4.7, 2.8), (4.7, TOPF), (4.49, TOPF), (4.49, 6.0), (2.3, 6.0)]
 circle = [(3.35 + .95 * math.cos(2 * PI * i / 72), 4.28 + .95 * math.sin(2 * PI * i / 72)) for i in range(72)]
-# (render p3: the opening narrows at the 3rd-floor balcony lip, 8.4, to an upper box u 2.6-4.11, top 9.15)
-well = ([(2.6, 6.0), (4.35, 6.0), (4.35, 8.16)] + rnd((4.11, 8.16), .24, 0, PI / 2, 6)[1:] + [(4.11, 8.85)]
-        + rnd((3.81, 8.85), .3, 0, PI / 2, 8)[1:] + rnd((2.9, 8.85), .3, PI / 2, PI, 8)[1:])
-right = plate('right', right_out, [circle[::-1], well[::-1]])
+right = plate('right', right_out, [circle[::-1]])
 
-# ================= the mezzanine cove: from the arch on the facade plane up to the foot of the 2nd-floor drum =========
-C2, R2 = (11.03, 2.3), 2.99                                        # 2nd-floor drum (WC 02 wall, outer face + skin)
+# the light well's half-round recess (F4 plan: a semicircular wall round (13.84, 3.45), r 1.04-1.15, open to the street;
+# F3 plan: drawn overhead): concave to the street from the 3rd-floor recess, 9.6, to a level top, 12.5. Its top only
+# looks scooped in the renders, seen from below. Straight returns at both ends meet the fin and the terrace's tail wall
+RC, RI, RO = (13.84, 3.45), 1.04, 1.15
+def recess_path(r, du):            # plan path (x, u) from the left return round the back to the right return
+    arc = [arcpt(RC, r, -PI + PI * i / 40) for i in range(41)]
+    return [(14.13, RC[1] - RI - du)] + arc + [(XF - T + .05, RC[1] + RI + du)]
+rec_in, rec_out = recess_path(RI, 0), recess_path(RO, RO - RI + .02)   # back face clear of the terrace parapet (z 4.6)
+shell('recess', [[P(x, y, u) for x, u in rec_in] for y in (9.6, TOPF)], [[P(x, y, u) for x, u in rec_out] for y in (9.6, TOPF)])
+
+# ================= the 2nd-floor drum and the mezzanine cove under it =================
+# 2nd-floor drum: the renders show it full to the facade plane at u 2.1 (the cove is its underside) and running on past
+# the round-window wall to u 3.3, where it turns back into the planted slot. It is a skin in front of the WC 02 wall
+# (plan: centre (11.03, 2.3), r 2.99), which it clears everywhere
+C2, R2 = (11.4, 2.1), 2.85
+CW, RW = (11.03, 2.3), 2.99                                        # the WC 02 wall's outer face, under the lip
+A0, A1 = math.acos((3.3 - C2[1]) / R2), math.acos((.3 - C2[1]) / R2)   # drum ends: u 3.3 (slot) and .3 (behind the pier)
 def drum2_x(z): return C2[0] + math.sqrt(max(R2 * R2 - (z - C2[1]) ** 2, 0))
 cove_arc = ell(2.3, 4.17, 1.8, 1.23, PI, PI / 2, 24)               # (.5, 4.17) -> (2.3, 5.4)
+def arc_v(u): return 4.17 + 1.23 * math.sqrt(max(1 - ((u - 2.3) / 1.8) ** 2, 0)) if u < 2.3 else LV[2]
 rows = []
-for k in range(13):                                                # concave: leaves the arch going back, ends rising
+for k in range(13):                                                # concave: from the drum's bottom edge 40 cm back, rising to the slab
     th = PI / 2 * k / 12
-    rows.append([P(XF - (XF - min(drum2_x(u), XF)) * math.sin(th), v + (LV[2] - v) * (1 - math.cos(th)), u) for (u, v) in cove_arc])
+    rows.append([P(drum2_x(u) - .4 * math.sin(th), v + (LV[2] - v) * (1 - math.cos(th)), u) for (u, v) in cove_arc])
 grid('cove', rows)
 
 # ================= drums: skins over the JS walls so the bake covers what the street sees =================
-drum('drum_f2', C2, R2, math.radians(86.7), math.radians(128.8), LV[2], LV[3] - .02)
-# balcony lip on top of the drum: a small rounded nose, nearly flush with the drum (the renders show one smooth wall)
-lip = [[P(*arcpt(C2, r, a)[:1], y, arcpt(C2, r, a)[1]) for a in [math.radians(85 + (128.8 - 85) * i / 41) for i in range(42)]]   # from 85°: the end is buried in the right fin
-       for (r, y) in ((R2, LV[3] - .03), (R2 + .015, LV[3] + .02), (R2 + .01, LV[3] + .07), (R2 - .02, LV[3] + .1), (R2 - .16, LV[3] + .1))]
+# balcony lip on top of the drum: a small rounded nose, nearly flush with the drum (the renders show one smooth wall),
+# its top running back to the WC 02 wall so the gap between skin and wall is closed
+def back(a):                       # depth from the drum skin, along its radius, to 5 cm inside the WC 02 wall's face
+    px, pz = arcpt(C2, R2, a); dx, dz = C2[0] - px, C2[1] - pz; l = math.hypot(dx, dz); dx, dz = dx / l, dz / l
+    fx, fz = px - CW[0], pz - CW[1]; b = fx * dx + fz * dz; c = fx * fx + fz * fz - (RW - .05) ** 2
+    return min(max(-b - math.sqrt(max(b * b - c, 0)), .16), .9)
+ang = [A0 + (A1 - A0) * i / 47 for i in range(48)]
+# the skin runs down to the arch: its bottom edge is the cove's front edge (renders p3)
+grid('drum_f2', [[P(*arcpt(C2, R2, a)[:1], y(arcpt(C2, R2, a)[1]), arcpt(C2, R2, a)[1]) for a in ang] for y in (arc_v, lambda u: LV[3] - .02)])
+lip = [[P(arcpt(C2, R2 + dr(a), a)[0], y, arcpt(C2, R2 + dr(a), a)[1]) for a in ang]
+       for (dr, y) in ((lambda a: 0, LV[3] - .03), (lambda a: .015, LV[3] + .02), (lambda a: .01, LV[3] + .07),
+                       (lambda a: -.02, LV[3] + .1), (lambda a: -back(a), LV[3] + .1))]
 grid('lip', lip)
-# the 2nd-floor drum's left end sits .6 m behind the left pier: a plaster return closes the slit between them (render p3)
-box('fill_f2', 13.3, 14.05, LV[2], LV[3] - .02, .42, .52, keep=True)
+# its underside: the skin is closed at the 2nd floor by a base running back to the WC 02 wall, which the cove meets
+grid('drum_base', [[P(arcpt(C2, R2 - d(a), a)[0], LV[2] + .02, arcpt(C2, R2 - d(a), a)[1]) for a in ang]
+                    for d in (lambda a: 0, lambda a: max(back(a), .45))])
+# the 2nd-floor drum's left end runs behind the left pier: a plaster return closes the gap between them (render p3),
+# clear of the pier's side face (faces nearly on top of each other left the union with holes)
+box('fill_f2', 13.45, 14.05, 4.17, LV[3] - .02, .22, .4, keep=True)
 drum('drum_mez', (12.5, 2.37), 1.515, math.radians(88), math.radians(168), LV[1], LV[2])
 drum('drum_f3', (12.46, 2.6), 1.425, PI / 2, PI, LV[3], LV[4] - SL)
 # slot window in the mezzanine drum (renders p3-4)
@@ -178,8 +202,14 @@ def cap(name, edge, x0, x1, h=.035):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return mesh_obj(name, bm)
 caps = [cap('cap_pier', [(.5, 11.74), (.24, TOPF), (.004, TOPF)], XF - T - .01, XF + .01),
-        cap('cap_fin', [(4.696, TOPF), (4.5, TOPF)], XF - T - .01, XF + .01),
-        cap('cap_u', U[::-1], XF - T - .01, XF + .01)]
+        cap('cap_fin', [(4.696, TOPF), (4.49, TOPF)], XF - T - .01, XF + .01)]
+# along the recess wall's top
+bm = bmesh.new()
+for a, b, c, d in zip(rec_in, rec_in[1:], rec_out, rec_out[1:]):
+    q = [P(a[0], TOPF, a[1]), P(b[0], TOPF, b[1]), P(c[0], TOPF, c[1]), P(d[0], TOPF, d[1])]
+    vs = [bm.verts.new(p) for p in q] + [bm.verts.new(p + Vector((0, 0, .035))) for p in q]
+    for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6)): bm.faces.new([vs[k] for k in f])
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces); caps.append(mesh_obj('cap_rec', bm))
 # along the curved wall's top: follow the plan curve
 bm = bmesh.new()
 for i in range(len(tail) - 1):

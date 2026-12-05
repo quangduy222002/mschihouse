@@ -41,9 +41,12 @@ def build():
     level('F4', 4); LY, LH = S.LY, S.LH
     # the slab's front edge follows the terrace's curved wall (the tail, below), which carries the facade's scoop
     f4_front = [[x + .1, z] for x, z in reversed(tail)]
-    slab(11.4, [[0, 0], [13.18, 0]] + f4_front + [[14, 2.36], [14, 4.7], [0, 4.7]],
+    # the light well rises through the terrace inside the facade's half-round recess wall (plan: centre (13.84, 3.45),
+    # r 1.04-1.15; blender/facade.py builds the wall): the slab and its tiles stop under the wall
+    well_top = [[14, 2.37], [13.84, 2.37]] + [list(p) for p in arc_pts(13.84, 3.45, 1.08, -PI, 0, 32)][1:-1] + [[13.84, 4.53], [14, 4.53]]
+    slab(11.4, [[0, 0], [13.18, 0]] + f4_front + [[14, 2.36]] + well_top + [[14, 4.7], [0, 4.7]],
          [[[.28, 3.06], [1.31, 3.06], [1.31, 1.97], [2.23, 1.97], [2.23, 1.2]] + circP(1.255, 1.2, .975, 18, PI / 2, 1.5 * PI)[1:] + [[.28, 1.2]], f4_well], 'wood')
-    patch(10.45, 14.0, .13, 4.5, 'terraF'); patch(2.45, 6.09, 3.16, 4.6, 'greT')
+    add(flat_patch([[10.45, .13], [14, .13], [14, 2.4]] + [list(p) for p in arc_pts(13.84, 3.45, 1.05, -PI, 0, 32)] + [[10.45, 4.5]], LY + .006), 'terraF', s=False); patch(2.45, 6.09, 3.16, 4.6, 'greT')
 
     # ---------- hall + treadmill + stair hole ----------
     # guards round the stair hole: across the far flight, round the half turn, along the arriving flight
@@ -149,16 +152,12 @@ def build():
     for x in (7.05, 7.7, 9.0, 9.65): cyl(x, 3.98, .022, LY + .1, 2.2, 'oak', s=False, n=10)
 
     # ---------- terrace ----------
-    # tiled parapets (plan: inner faces z .13 and 4.5); round planter and a curved planter tail at the front (plan)
+    # tiled parapets (plan: inner faces z .13 and 4.5); a curved planter tail at the front (plan)
     skin(10.5, 14.0, .1, .13, 1.1, 'terraW'); skin(10.5, 14.0, 4.5, 4.6, 1.1, 'terraW')
-    # the planter sits low behind the facade's U cut (renders p3, p5: a plaster rim, the tree above it)
-    pH = .45
-    sector(13.84, 3.45, 1.04, 1.15, -PI - .14, .14, 0, pH, 'wall'); sector(13.84, 3.45, 1.02, 1.17, -PI - .14, .14, pH, pH + .03, 'greige', s=False)
-    sector(13.84, 3.45, 0, 1.04, -PI - .14, .14, pH - .2, pH - .18, 'soil', s=False); bx(13.84, 13.96, pH - .2, pH - .18, 2.41, 4.5, 'soil', s=False)
-    tree(13.55, 3.5, LY + pH - .18, 2.1, True)
+    collide(flat_ext(arc_pts(13.84, 3.45, 1.15, -PI, 0, 24) + arc_pts(13.84, 3.45, 1.04, -PI, 0, 24)[::-1], LY, LY + 1.1))   # the recess wall
     f4_tail = f4_path(tail, 24)
     f4_band(f4_tail, .1, 0, 1.1, 'terraW'); f4_band(f4_tail, .14, 1.1, .03, 'greige', 0, s=False)
-    for x, z, r in ((13.75, 1.9, .3), (13.7, 1.3, .26), (13.62, .8, .24), (13.8, .55, .22), (13.25, 2.9, .3), (13.4, 4.1, .28), (13.75, 3.0, .26)):
+    for x, z, r in ((13.75, 1.9, .3), (13.7, 1.3, .26), (13.62, .8, .24), (13.8, .55, .22)):
         add(g_sphere(r, 12, 8).scale(1, .8, 1).move(x, LY + (.87 if z < 2.4 else .94) + r * .5, z), 'leaf2', s=False)
     cyl(10.95, .6, .38, LY, .6, 'potT', n=28, rtop=.42); tree(10.95, .6, LY + .6, 3.0, True)
     lamps([[1.6, 2.5], [1.0, 3.9], [4.0, 1.4], [4.9, 3.75], [3.0, 3.88], [7.1, 2.9], [9.65, 2.9]])

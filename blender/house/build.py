@@ -1,6 +1,6 @@
 # Build House MsChi in Blender, light-bake it and export the app's models.
 #
-#   /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/house/build.py -- [--groups G,M] [--samples 256 --size 2048] [--nobake]
+#   /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/house/build.py -- [--groups G,M] [--samples 512 --size 2048] [--nobake]
 #
 # For each group: public/models/<group>.glb (meshes merged per material, UV0 the material texture in metres, UV1 the
 # light map; invisible collision pieces named 'col|<w|s|ws>|<n>') and public/models/lm-<group>.jpg (the baked light,
@@ -24,7 +24,7 @@ while i < len(args):
     else: opt[k] = True; i += 1
 BUILDERS = {'shell': 'shell', 'G': 'ground', 'M': 'mezzanine', 'F2': 'floor2', 'F3': 'floor3', 'F4': 'floor4', 'R': 'floor4', 'gnd': 'outside'}   # group -> module, in build order
 GROUPS = opt['groups'].split(',') if 'groups' in opt else list(BUILDERS)
-SIZE, SAMPLES = int(opt.get('size', 2048)), int(opt.get('samples', 256))
+SIZE, SAMPLES = int(opt.get('size', 2048)), int(opt.get('samples', 512))
 SCALE = .5
 MODS = [BUILDERS[g] for g in GROUPS]
 GROUPS = [g for g in BUILDERS if BUILDERS[g] in MODS]   # a module may build more than one group (floor4: F4 and the roof)
@@ -154,6 +154,7 @@ for l in LIGHTS: light(l['p'], l['kind'], l['power'], l['color'])
 
 # ---------------- light maps ----------------
 scn.render.engine = 'CYCLES'; scn.cycles.samples = SAMPLES
+scn.cycles.sample_clamp_indirect = 3   # rare bright indirect paths left blotches the denoiser smeared over the walls
 try:
     prefs = bpy.context.preferences.addons['cycles'].preferences; prefs.compute_device_type = 'METAL'; prefs.get_devices()
     for dv in prefs.devices: dv.use = True
@@ -169,7 +170,7 @@ def denoise(img):
     ng = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); scn.compositing_node_group = ng
     ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
     i = ng.nodes.new('CompositorNodeImage'); i.image = bpy.data.images.load(src)
-    d = ng.nodes.new('CompositorNodeDenoise'); o = ng.nodes.new('NodeGroupOutput')
+    d = ng.nodes.new('CompositorNodeDenoise'); d.inputs['Quality'].default_value = 'High'; o = ng.nodes.new('NodeGroupOutput')
     ng.links.new(i.outputs['Image'], d.inputs['Image']); ng.links.new(d.outputs['Image'], o.inputs[0])
     r = scn.render; keep = scn.cycles.samples; scn.cycles.samples = 1
     r.resolution_x = r.resolution_y = SIZE; r.resolution_percentage = 100

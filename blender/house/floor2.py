@@ -160,7 +160,7 @@ def build():
     # ---------- planted balcony: curved low planter wall, tree and palm ----------
     pl = [[12.82, 2.5]] + circP(12.63, 2.52, 1.31, 14, 92 * DEG, 8.1 * DEG) + [[12.82, 3.82]]
     arcW(12.63, 2.52, 1.34, 8.1 * DEG, 92 * DEG, 'wall', LY, .55, .07); prism(pl, 0, .45, 'plaster'); prism(pl, .45, .47, 'soil', s=False)
-    tree(13.32, 2.89, LY + .47, 2.4); plant(13.1, 3.45, LY + .47, .9); plant(13.75, 2.75, LY + .47, .7)
+    tree(13.2, 3.4, LY + .47, 2.4); plant(13.45, 2.95, LY + .47, .9)   # the tree in the slot the street sees (renders p3); plant(13.75, 2.75, LY + .47, .7)
 
     # ---------- WC 02: long white vanity with a mother-of-pearl front, LED mirror, octagon-dot floor; shower in the
     # curved front bay with the mixer on the side wall ----------
