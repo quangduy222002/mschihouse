@@ -13,13 +13,13 @@ Toạ độ ghi bên dưới là toạ độ trong code (xem CLAUDE.md):
 - [x] Bật GitHub Pages: vào Settings → Pages → Source, chọn **GitHub Actions** (workflow `.github/workflows/pages.yml`
   build và deploy mỗi lần push lên `main`). Sau khi bật, trang chạy ở https://quangduy222002.github.io/mschihouse/.
 
-## Mặt tiền (`src/model/shell.js`)
+## Mặt tiền (`blender/house/shell.py`)
 
 - [ ] **Bo cong các ô mở ở lầu 2 và lầu 3.** Render trang 3–5 có vòm lõm cong ở chân khối trụ (ngay trên hốc tầng lửng)
   và mép trên ban công lầu 3 cũng cong. Hiện các ô mở vẫn là hình chữ nhật: `hRect(.3, 4.4, 5.55, 8.25)` và
   `hRect(.3, 4.4, 8.55, 10.9)`.
 - [x] **Cắt sàn lầu 3 theo lan can cong** ở mặt trên khối trụ (tâm (11.03, 2.3), r 2.97, góc 86.7°–128.8°). Bên ngoài
-  lan can vẫn còn một dải sàn thừa. Phần sàn này nằm trong `src/model/floor3.js`. Đã cắt sàn và lớp gạch lô gia theo
+  lan can vẫn còn một dải sàn thừa. Phần sàn này nằm trong `blender/house/floor3.py`. Đã cắt sàn và lớp gạch lô gia theo
   cung lan can (05/12).
 - [ ] **Lỗ thông tầng phía trước lầu 3** (¼ hình tròn, tâm (12.82, 2.62), r 1.17): cây từ bồn lầu 2 mọc xuyên lên đây.
   - Cần xem render trang 3–4 để quyết định sàn sân thượng lầu 4 có phải khoét lỗ cho cây đi tiếp lên không.

@@ -1,14 +1,8 @@
-import './model/house.js';
 import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {$, DEG, LITE, LV, camera, canvas, renderer, scene, sun, touch} from './core/env.js';
-import {M} from './core/materials.js';
-import {G, ptLights, solids, walkable} from './core/state.js';
+import {loadHouse} from './core/baked.js';
+import {$, DEG, LITE, LV, camera, canvas, renderer, scene, touch} from './core/env.js';
+import {G, solids, walkable} from './core/state.js';
 import {SPOTS, VIEWS, roomAt} from './app/places.js';
 
 // ================= input + movement =================
@@ -65,13 +59,12 @@ function setView(v) {
   if (v === 9) { renderer.clippingPlanes = []; o.t.set(6.5, 5.5, 2.35); o.r = 27; }
   else { clipLo.constant = -(LV[v] - .2); clipHi.constant = LV[v + 1] - .5; renderer.clippingPlanes = [clipLo, clipHi]; o.t.set(6.2, LV[v] + 1.0, 2.35); o.r = 15; o.ph = Math.min(o.ph, 56 * DEG); }
   G.gnd.visible = v === 9 || v === 0;
-  renderer.shadowMap.needsUpdate = true;
 }
 function setMode(m) {
   if (document.pointerLockElement) document.exitPointerLock();
   S.mode = m; $('mWalk').setAttribute('aria-pressed', m === 'walk'); $('mOrbit').setAttribute('aria-pressed', m === 'orbit');
-  mapEl.hidden = m !== 'walk'; G.ctx.visible = m === 'walk'; $('cross').style.display = 'none';
-  if (m === 'walk') { renderer.clippingPlanes = []; G.gnd.visible = true; renderer.shadowMap.needsUpdate = true; }
+  mapEl.hidden = m !== 'walk'; $('cross').style.display = 'none';
+  if (m === 'walk') { renderer.clippingPlanes = []; G.gnd.visible = true; }
   else { help.hidden = true; setView(S.view); }
   $('joy').style.display = m === 'walk' && touch && help.hidden ? 'block' : 'none';
   options();
@@ -140,84 +133,35 @@ canvas.addEventListener('wheel', e => { if (S.mode !== 'orbit') return; e.preven
 }
 
 // ================= run =================
-// Bake: merge static meshes that share a material inside each top-level group, so the GPU gets a few hundred draw calls
-// instead of thousands. The original meshes stay in walkable/solids for the walking raycasts.
-function bake() {
-  scene.updateMatrixWorld(true);
-  const top = o => { while (o.parent && o.parent !== scene) o = o.parent; return o; };
-  const buckets = new Map(), drop = [];
-  scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || o.renderOrder || o.userData.noAO && !o.material.userData.noAO) return;
-    for (let p = o.parent; p && p !== scene; p = p.parent) if (!p.visible) return;
-    const g = top(o); if (g === o) return;
-    const k = g.uuid + o.material.uuid + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
-    if (!buckets.has(k)) buckets.set(k, {g, m: o.material, cs: o.castShadow, rs: o.receiveShadow, list: []});
-    buckets.get(k).list.push(o);
-  });
-  for (const b of buckets.values()) {
-    if (b.list.length < 2) continue;
-    const inv = new THREE.Matrix4().copy(b.g.matrixWorld).invert(), geos = [];
-    for (const o of b.list) {
-      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
-      if (!g.attributes.normal) g.computeVertexNormals();
-      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-      g.clearGroups(); g.morphAttributes = {};
-      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
-      geos.push(g);
-    }
-    const mg = mergeGeometries(geos); geos.forEach(g => g.dispose());
-    if (!mg) continue;
-    const m = new THREE.Mesh(mg, b.m); m.castShadow = b.cs; m.receiveShadow = b.rs; if (b.m.userData.noAO) m.userData.noAO = true;
-    b.g.add(m); drop.push(...b.list);
-  }
-  for (const o of drop) o.parent.remove(o);
-  scene.updateMatrixWorld(true);
-}
-// The model is written in plan coordinates (z grows toward the top of the drawing). Seen from above with x to the
+// The house is written in plan coordinates (z grows toward the top of the drawing). Seen from above with x to the
 // right, the top of the drawing is world -z, so every group is reflected (z -> 4.7 - z) to match the plans and renders.
 // Rooms and spawn points stay in plan coordinates and are converted where they are used.
 for (const g of Object.values(G)) { g.scale.z = -1; g.position.z = 4.7; }
-bake();
-// the front facade, built and light-baked in Blender (blender/facade.py): drawn unlit and without AO
+// the house and the front facade, built and light-baked in Blender (blender/house/build.py, blender/facade.py)
+loadHouse(Object.keys(G), () => { go.disabled = false; go.textContent = 'Bắt đầu đi dạo'; });
 new GLTFLoader().load('models/facade.glb', ({scene: s}) => {
-  s.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshBasicMaterial({map: o.material.map, toneMapped: false}); o.userData.noAO = true; } });
-  G.shell.add(s); renderer.shadowMap.needsUpdate = true;
+  s.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({map: o.material.map, toneMapped: false}); });
+  G.shell.add(s);
 });
 
-// Post: MSAA render target -> ground-truth ambient occlusion (soft contact shadows in corners) -> tone mapping output
 const Q = {hi: !LITE};
-const rt = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: 4});
-const composer = new EffectComposer(renderer, rt);
-composer.addPass(new RenderPass(scene, camera));
-const gtao = new GTAOPass(scene, camera, 1, 1);
-gtao.updateGtaoMaterial({radius: .45, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12});
-gtao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16});
-gtao.blendIntensity = .85;
-{ const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = function () { ov(); scene.traverse(o => { if (o.userData.noAO || o.material?.userData?.noAO) o.visible = false; }); }; }
-composer.addPass(gtao);
-composer.addPass(new OutputPass());
 const qBtn = $('q');
 function setQuality(hi) {
-  Q.hi = hi; gtao.enabled = hi;
+  Q.hi = hi;
   const pr = Math.min(devicePixelRatio, hi ? 2 : 1.25);
-  renderer.setPixelRatio(pr); composer.setPixelRatio(pr); resize();
-  for (const l of ptLights) l.visible = hi;
+  renderer.setPixelRatio(pr); resize();
   qBtn.textContent = hi ? 'Cao' : 'Nhanh'; qBtn.setAttribute('aria-label', hi ? 'Chất lượng cao, bấm để chuyển sang nhanh' : 'Chế độ nhanh, bấm để chuyển sang chất lượng cao');
 }
 qBtn.addEventListener('click', () => setQuality(!Q.hi));
 
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 80 : 72; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 80 : 72; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); setQuality(Q.hi);
-scene.traverse(o => { if (o.isMesh && (o.material === M.glass || o.material === M.sheer)) o.castShadow = false; if (o !== sun) o.matrixAutoUpdate = false; });
-sun.matrixAutoUpdate = true;
-renderer.shadowMap.needsUpdate = true;
 teleport(0); options();
 let last = performance.now(), frame = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.mode === 'walk') {
-    if (help.hidden) step(dt);
+    if (help.hidden && !go.disabled) step(dt);   // no walking before the house has loaded
     camera.position.set(S.p.x, S.p.y + EYE, S.p.z); camera.rotation.set(S.pitch, S.yaw, 0);
     if (++frame % 6 === 0) updateMap();
   } else {
@@ -226,12 +170,10 @@ function loop(now) {
     camera.lookAt(o.t);
   }
   camera.updateMatrixWorld();
-  composer.render();
+  renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 updateMap();
-renderer.compile(scene, camera);
-go.disabled = false; go.textContent = 'Bắt đầu đi dạo';
 // ?debug exposes the renderer and scene to the checks in tools/ (top-down plan overlay)
-if (new URLSearchParams(location.search).has('debug')) window.__T = {THREE, renderer, scene};
+if (new URLSearchParams(location.search).has('debug')) window.__T = {THREE, renderer, scene, camera, G};
 requestAnimationFrame(loop);

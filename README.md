@@ -9,19 +9,22 @@ Live page: https://quangduy222002.github.io/mschihouse/
 
 ## Structure
 
+The house is modelled in Python and built, light-baked and exported by Blender; the page only loads the GLBs.
+
 | Path | Content |
 |---|---|
 | `index.html` | HTML, CSS and UI; loads `src/main.js` |
+| `blender/house/lib.py` | Modelling library in the app's code coordinates: walls, slabs, stairs, cut-out shapes, lamps |
+| `blender/house/furniture.py` | Furniture |
+| `blender/house/<part>.py` | One `build()` per part: `shell`, `ground`, `mezzanine`, `floor2`, `floor3`, `floor4` (+ roof), `outside` |
+| `blender/house/materials.json`, `tex/` | Material palette and textures |
+| `blender/house/build.py` | Builds the house, bakes the light, writes `public/models/<group>.glb` + `lm-<group>.jpg` |
+| `blender/facade.py` | Front facade, built and light-baked in Blender → `public/models/facade.glb` |
 | `public/maps/` | Floor-plan images for the walk-mode map |
-| `src/core/env.js` | Renderer, scene, camera, lights, sky, floor levels |
-| `src/core/textures.js`, `src/core/materials.js` | Procedural textures and materials |
-| `src/core/state.js` | Builder state (current group, floor level, height) and collision lists |
-| `src/core/geometry.js` | Model-building helpers: walls, slabs, stairs, facades, shape cut-outs |
-| `src/core/furniture.js`, `src/core/parts.js` | Furniture, and small builders shared by the upper floors |
-| `src/model/*.js` | One `build…()` per part: shell, ground, mezzanine, floor 2–4 (+ roof), site; `house.js` runs them in order |
+| `src/core/env.js` | Renderer, scene, camera, sky, floor levels |
+| `src/core/state.js`, `src/core/baked.js` | The groups and collision lists; loads the GLBs (collision from their `col|…` pieces) |
 | `src/app/places.js` | Rooms, floor names, spawn points |
-| `src/main.js` | Controls, HUD, mesh merging, post-processing, render loop; loads the baked facade |
-| `blender/facade.py` | Front facade built and light-baked in Blender → `public/models/facade.glb` |
+| `src/main.js` | Controls, HUD, render loop |
 
 Open tasks: see `TODO.md`. To check a floor against its plan, run `node tools/topdown.js f2`. It writes
 `out/top-f2.png`: the plan lines in red over a top-down cut of the model.
@@ -38,14 +41,21 @@ npm run preview   # serve dist/
 Pushing to `main` builds and deploys through `.github/workflows/pages.yml`
 (repo Settings → Pages → Source must be **GitHub Actions**).
 
-After changing `blender/facade.py`, rebuild the facade (Blender 5.3, ~1.5 min on a Mac GPU) and commit the GLB:
+After changing the house (`blender/house/*.py`), rebuild and rebake it (Blender 5.3 on a Mac GPU, about 10 min a
+floor) and commit the GLBs and JPGs. `--groups` limits the bake to some groups (the whole house is still built, so
+they are lit as they sit in it); `--nobake` only rebuilds the geometry (seconds, for checking shapes):
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/house/build.py -- --groups G,M
+```
+
+After changing `blender/facade.py`, rebuild the facade (~1.5 min), then rebake the house (the facade shades it):
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/facade.py
 ```
 
-Builder state (`cur`, `LY`, `LH`) is imported read-only; change it with `level()`, `setCur()` and `setLH()`.
-The floors are built in a fixed order because textures and plants draw from one seeded random sequence;
-changing the order changes their look.
+The parts are built in a fixed order because the plants draw from one seeded random sequence; changing the order
+changes their look.
 
 Illustrative model; dimensions are approximate, taken from the concept drawings.

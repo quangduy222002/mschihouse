@@ -1,0 +1,1436 @@
+{
+ "plaster": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.95,
+  "metalness": 0,
+  "map": {
+   "name": "plaster",
+   "repeat": [
+    0.35,
+    0.35
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "shellP": {
+  "type": "MeshStandardMaterial",
+  "color": "#f0f3ff",
+  "roughness": 0.95,
+  "metalness": 0,
+  "map": {
+   "name": "shellP",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "wall": {
+  "type": "MeshStandardMaterial",
+  "color": "#f2ede6",
+  "roughness": 0.92,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "ceil": {
+  "type": "MeshStandardMaterial",
+  "color": "#f7f4ef",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "skirt": {
+  "type": "MeshStandardMaterial",
+  "color": "#e9e2d8",
+  "roughness": 0.6,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "wood": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": {
+   "name": "wood",
+   "repeat": [
+    0.5,
+    0.5
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "terr": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.35,
+  "metalness": 0.02,
+  "map": {
+   "name": "terr",
+   "repeat": [
+    0.4,
+    0.4
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "tile": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.25,
+  "metalness": 0,
+  "map": {
+   "name": "tile",
+   "repeat": [
+    0.83,
+    0.83
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "mosaic": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.25,
+  "metalness": 0,
+  "map": {
+   "name": "mosaic",
+   "repeat": [
+    1.6,
+    1.6
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pinkT": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.3,
+  "metalness": 0,
+  "map": {
+   "name": "pinkT",
+   "repeat": [
+    1.2,
+    1.2
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "sub": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.25,
+  "metalness": 0,
+  "map": {
+   "name": "sub",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "deck": {
+  "type": "MeshStandardMaterial",
+  "color": "#c29d76",
+  "roughness": 0.75,
+  "metalness": 0,
+  "map": {
+   "name": "deck",
+   "repeat": [
+    0.8,
+    0.8
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "oak": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.55,
+  "metalness": 0,
+  "map": {
+   "name": "oak",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "walnut": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": {
+   "name": "walnut",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "sage": {
+  "type": "MeshStandardMaterial",
+  "color": "#a9b59f",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "white": {
+  "type": "MeshStandardMaterial",
+  "color": "#f4f0ea",
+  "roughness": 0.4,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "dark": {
+  "type": "MeshStandardMaterial",
+  "color": "#3a3734",
+  "roughness": 0.65,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pink": {
+  "type": "MeshStandardMaterial",
+  "color": "#e8cfc7",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "door": {
+  "type": "MeshStandardMaterial",
+  "color": "#f0ebe3",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "fabric": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "fabric2": {
+  "type": "MeshStandardMaterial",
+  "color": "#b7a48f",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "linen": {
+  "type": "MeshStandardMaterial",
+  "color": "#f6f1ea",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "grey": {
+  "type": "MeshStandardMaterial",
+  "color": "#b9b3ab",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "glass": {
+  "type": "MeshStandardMaterial",
+  "color": "#d6eaee",
+  "roughness": 0.03,
+  "metalness": 0.2,
+  "map": null,
+  "alphaMap": null,
+  "transparent": true,
+  "opacity": 0.18,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "sheer": {
+  "type": "MeshStandardMaterial",
+  "color": "#fbf8f3",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": true,
+  "opacity": 0.62,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "mirror": {
+  "type": "MeshStandardMaterial",
+  "color": "#d4dcdf",
+  "roughness": 0.1,
+  "metalness": 0.55,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "black": {
+  "type": "MeshStandardMaterial",
+  "color": "#262422",
+  "roughness": 0.45,
+  "metalness": 0.5,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "chrome": {
+  "type": "MeshStandardMaterial",
+  "color": "#dadada",
+  "roughness": 0.15,
+  "metalness": 0.95,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "brass": {
+  "type": "MeshStandardMaterial",
+  "color": "#c9a45a",
+  "roughness": 0.3,
+  "metalness": 0.85,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "leaf": {
+  "type": "MeshStandardMaterial",
+  "color": "#5f8442",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "leaf2": {
+  "type": "MeshStandardMaterial",
+  "color": "#84a456",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "flower": {
+  "type": "MeshStandardMaterial",
+  "color": "#d7668f",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "bark": {
+  "type": "MeshStandardMaterial",
+  "color": "#7a6352",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pot": {
+  "type": "MeshStandardMaterial",
+  "color": "#d8c8b3",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "potT": {
+  "type": "MeshStandardMaterial",
+  "color": "#c28e6c",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "soil": {
+  "type": "MeshStandardMaterial",
+  "color": "#4f3d2f",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "cactus": {
+  "type": "MeshStandardMaterial",
+  "color": "#6f8f55",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "conc": {
+  "type": "MeshStandardMaterial",
+  "color": "#bdb7af",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "paver": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "paver",
+   "repeat": [
+    0.5,
+    0.5
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "screen": {
+  "type": "MeshStandardMaterial",
+  "color": "#121212",
+  "roughness": 0.15,
+  "metalness": 0.3,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "lamp": {
+  "type": "MeshBasicMaterial",
+  "color": "#fff4df",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": null,
+  "emissiveIntensity": 0
+ },
+ "led": {
+  "type": "MeshBasicMaterial",
+  "color": "#ffe0b3",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": null,
+  "emissiveIntensity": 0
+ },
+ "shade": {
+  "type": "MeshStandardMaterial",
+  "color": "#f3e9da",
+  "roughness": 1,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#ffd9a0",
+  "emissiveIntensity": 0.55
+ },
+ "gate": {
+  "type": "MeshStandardMaterial",
+  "color": "#c6ad8f",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": {
+   "name": "gate",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "art": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.9,
+  "metalness": 0,
+  "map": {
+   "name": "art",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "car": {
+  "type": "MeshStandardMaterial",
+  "color": "#15161a",
+  "roughness": 0.25,
+  "metalness": 0.7,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "tint": {
+  "type": "MeshStandardMaterial",
+  "color": "#22282d",
+  "roughness": 0.08,
+  "metalness": 0.4,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "red": {
+  "type": "MeshStandardMaterial",
+  "color": "#a8322b",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "stone": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.55,
+  "metalness": 0,
+  "map": {
+   "name": "stone",
+   "repeat": [
+    0.42,
+    0.42
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "plank": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": {
+   "name": "plank",
+   "repeat": [
+    0.83,
+    0.83
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "dwood": {
+  "type": "MeshStandardMaterial",
+  "color": "#6d5848",
+  "roughness": 0.45,
+  "metalness": 0,
+  "map": {
+   "name": "wood",
+   "repeat": [
+    0.5,
+    0.5
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "gwood": {
+  "type": "MeshStandardMaterial",
+  "color": "#8f8d8b",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": {
+   "name": "wood",
+   "repeat": [
+    0.5,
+    0.5
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "herr": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.45,
+  "metalness": 0,
+  "map": {
+   "name": "herr",
+   "repeat": [
+    0.62,
+    0.62
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "stick": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.3,
+  "metalness": 0,
+  "map": {
+   "name": "stick",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "grid": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.25,
+  "metalness": 0,
+  "map": {
+   "name": "grid",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "zel": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.12,
+  "metalness": 0,
+  "map": {
+   "name": "zel",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pinkV": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.15,
+  "metalness": 0,
+  "map": {
+   "name": "pinkV",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "greT": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.35,
+  "metalness": 0,
+  "map": {
+   "name": "greT",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "dot": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.25,
+  "metalness": 0,
+  "map": {
+   "name": "dot",
+   "repeat": [
+    0.83,
+    0.83
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "mop": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.2,
+  "metalness": 0.1,
+  "map": {
+   "name": "mop",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "scallop": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.2,
+  "metalness": 0,
+  "map": {
+   "name": "scallop",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "mesh": {
+  "type": "MeshStandardMaterial",
+  "color": "#c8b195",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": {
+   "name": "mesh",
+   "repeat": [
+    2,
+    2
+   ]
+  },
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "flute": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.6,
+  "metalness": 0,
+  "map": {
+   "name": "flute",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "vg": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": {
+   "name": "vg",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "terraF": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": {
+   "name": "terraF",
+   "repeat": [
+    0.83,
+    0.83
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "terraW": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.85,
+  "metalness": 0,
+  "map": {
+   "name": "terraW",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "peg": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": {
+   "name": "peg",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pegW": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": {
+   "name": "pegW",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "terrW": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.4,
+  "metalness": 0,
+  "map": {
+   "name": "terrW",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "brick": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.9,
+  "metalness": 0,
+  "map": {
+   "name": "brick",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "greige": {
+  "type": "MeshStandardMaterial",
+  "color": "#e6ddd1",
+  "roughness": 0.9,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "cream": {
+  "type": "MeshStandardMaterial",
+  "color": "#f3eee6",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "blush": {
+  "type": "MeshStandardMaterial",
+  "color": "#e9cdc8",
+  "roughness": 0.8,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "pinkW": {
+  "type": "MeshStandardMaterial",
+  "color": "#f2e1dd",
+  "roughness": 0.9,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "g1": {
+  "type": "MeshStandardMaterial",
+  "color": "#5d5f62",
+  "roughness": 0.9,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "g2": {
+  "type": "MeshStandardMaterial",
+  "color": "#7c7e80",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "g3": {
+  "type": "MeshStandardMaterial",
+  "color": "#9a9c9e",
+  "roughness": 0.7,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "boucle": {
+  "type": "MeshStandardMaterial",
+  "color": "#f1ece4",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "brownB": {
+  "type": "MeshStandardMaterial",
+  "color": "#76665a",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "rust": {
+  "type": "MeshStandardMaterial",
+  "color": "#b5654a",
+  "roughness": 0.8,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "mint": {
+  "type": "MeshStandardMaterial",
+  "color": "#d3dccd",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "frameW": {
+  "type": "MeshStandardMaterial",
+  "color": "#e7e0d6",
+  "roughness": 0.5,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "bronze": {
+  "type": "MeshStandardMaterial",
+  "color": "#5e4b3d",
+  "roughness": 0.45,
+  "metalness": 0.4,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "jute": {
+  "type": "MeshStandardMaterial",
+  "color": "#d8c9b2",
+  "roughness": 1,
+  "metalness": 0,
+  "map": {
+   "name": "fabric",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "dkWood": {
+  "type": "MeshStandardMaterial",
+  "color": "#8a6a50",
+  "roughness": 0.55,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "wallD": {
+  "type": "MeshStandardMaterial",
+  "color": "#f2ede6",
+  "roughness": 0.92,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "oakD": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.55,
+  "metalness": 0,
+  "map": {
+   "name": "oak",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "fluteD": {
+  "type": "MeshStandardMaterial",
+  "color": "#ffffff",
+  "roughness": 0.6,
+  "metalness": 0,
+  "map": {
+   "name": "flute",
+   "repeat": [
+    1,
+    1
+   ]
+  },
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": true,
+  "emissive": "#000000",
+  "emissiveIntensity": 1
+ },
+ "bubble": {
+  "type": "MeshStandardMaterial",
+  "color": "#f8f5f0",
+  "roughness": 0.12,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": true,
+  "opacity": 0.82,
+  "double": false,
+  "emissive": "#fff0d8",
+  "emissiveIntensity": 0.55
+ },
+ "frost": {
+  "type": "MeshStandardMaterial",
+  "color": "#f7f6f2",
+  "roughness": 0.3,
+  "metalness": 0,
+  "map": null,
+  "alphaMap": null,
+  "transparent": false,
+  "opacity": 1,
+  "double": false,
+  "emissive": "#fbf6ec",
+  "emissiveIntensity": 0.35
+ }
+}

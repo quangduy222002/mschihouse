@@ -4,3 +4,5 @@ dist/
 out/
 graphify-out/
 blender/out/
+blender/in/
+__pycache__/
