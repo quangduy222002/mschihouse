@@ -129,6 +129,33 @@ for g in BUILDERS:
         cols.setdefault(g, []).append(ob)
     if g in GROUPS: print(g, len(objs.get(g, [])), 'materials,', len(cols.get(g, [])), 'collision pieces,', sum(len(o.data.polygons) for o in objs.get(g, [])), 'faces')
 
+# ---------------- faces lying on other faces ----------------
+# Two faces on the same plane, facing the same way, bake black: each blocks the other's rays. Where one is covered all
+# over by another (a wall's end under a door frame, a panel on a wall), delete it; the one left is the same surface.
+# Faces with something within 6 mm in front of them all over (a slab under its floor finish, a wall's end against
+# another wall) can't be seen either: deleting them leaves their light-map texels to the faces that are seen.
+def drop_covered():
+    from mathutils.bvhtree import BVHTree
+    solid = [o for g in objs for o in objs[g] if not MATS[o.name.split('|')[1]].get('transparent')]
+    verts, polys, owner = [], [], []
+    for o in solid:
+        n = len(verts); verts += [v.co.copy() for v in o.data.vertices]
+        for p in o.data.polygons: polys.append([n + i for i in p.vertices]); owner.append((o, p.index, p.normal.copy(), p.area, p.center.copy()))
+    bvh = BVHTree.FromPolygons(verts, polys, epsilon=0)
+    dead, drop = set(), {}
+    for f in sorted(range(len(polys)), key=lambda f: owner[f][3]):
+        o, pi, nf, _, c = owner[f]
+        pts = [c] + [c + (verts[v] - c) * .8 for v in polys[f]]
+        on_twin = lambda p: any(h[2] != f and h[2] not in dead and h[1].dot(nf) > .999 and h[3] < 5e-5 for h in bvh.find_nearest_range(p, 1e-4))
+        shut = lambda p: bvh.ray_cast(p + nf * 1e-4, nf, .006)[0] is not None   # something right in front of it: never seen
+        if all(on_twin(p) or shut(p) for p in pts):
+            dead.add(f); drop.setdefault(o, []).append(pi)
+    for o, fl in drop.items():
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in fl], context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+    print('dropped', len(dead), 'hidden faces')
+drop_covered()
+
 # ---------------- the baked facade (blender/facade.py), as a plain plaster occluder ----------------
 before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'public', 'models', 'facade.glb'))
@@ -162,9 +189,10 @@ try:
 except Exception as e: print('GPU off:', e)
 scn.render.bake.margin = 8
 
-def denoise(img):
+def denoise(img, nrm):
     tmp = os.path.join(ROOT, 'blender', 'out'); os.makedirs(tmp, exist_ok=True)
     src = os.path.join(tmp, img.name + '.exr'); img.filepath_raw = src; img.file_format = 'OPEN_EXR'; img.save()
+    nrm.filepath_raw = os.path.join(tmp, nrm.name + '.exr'); nrm.file_format = 'OPEN_EXR'; nrm.save()
     if not scn.camera:
         scn.camera = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); scn.collection.objects.link(scn.camera); scn.camera.location = (0, 0, -100)
     ng = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); scn.compositing_node_group = ng
@@ -172,6 +200,9 @@ def denoise(img):
     i = ng.nodes.new('CompositorNodeImage'); i.image = bpy.data.images.load(src)
     d = ng.nodes.new('CompositorNodeDenoise'); d.inputs['Quality'].default_value = 'High'; o = ng.nodes.new('NodeGroupOutput')
     ng.links.new(i.outputs['Image'], d.inputs['Image']); ng.links.new(d.outputs['Image'], o.inputs[0])
+    # guides: the texel's normal and a white albedo, so the denoiser keeps corners and doesn't blend unlike islands
+    ni = ng.nodes.new('CompositorNodeImage'); ni.image = bpy.data.images.load(nrm.filepath_raw); ng.links.new(ni.outputs['Image'], d.inputs['Normal'])
+    d.inputs['Albedo'].default_value = (1, 1, 1, 1)
     r = scn.render; keep = scn.cycles.samples; scn.cycles.samples = 1
     r.resolution_x = r.resolution_y = SIZE; r.resolution_percentage = 100
     r.image_settings.file_format = 'OPEN_EXR'; r.filepath = os.path.join(tmp, img.name + '_dn.exr')
@@ -197,8 +228,13 @@ for g in GROUPS:
         for o in targets:
             m = o.data.materials[0]; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; t.name = 'bake'; m.node_tree.nodes.active = t
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True, uv_layer='lm')
+        nrm = bpy.data.images.new('nrm_' + g, SIZE, SIZE, float_buffer=True)
+        for o in targets: o.data.materials[0].node_tree.nodes['bake'].image = nrm
+        keep = scn.cycles.samples; scn.cycles.samples = 1
+        bpy.ops.object.bake(type='NORMAL', normal_space='OBJECT', use_clear=True, uv_layer='lm'); scn.cycles.samples = keep
+        n = np.array(nrm.pixels[:], dtype=np.float32).reshape(-1, 4); n[:, :3] = n[:, :3] * 2 - 1; nrm.pixels.foreach_set(n.ravel())
         for o in targets: nt = o.data.materials[0].node_tree; nt.nodes.remove(nt.nodes['bake'])
-        px = denoise(img)
+        px = denoise(img, nrm)
         c = np.clip(px[..., :3] * SCALE, 0, 1)
         c = np.where(c <= .0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - .055)
         out = bpy.data.images.new('out_' + g, SIZE, SIZE)

@@ -330,7 +330,7 @@ def rseg(x1, z1, x2, z2, y0, h, m, t=.1, r=.02, s=True):
     return add(g_rbox(L, h, t, r).rot_y(-math.atan2(dz, dx)).move((x1 + x2) / 2, y0 + h / 2, (z1 + z2) / 2), m, s)
 
 def lintel(x1, z1, x2, z2, m='wall'):
-    if S.LH > 2.25: seg(x1, z1, x2, z2, S.LY + 2.15, S.LH - 2.15, m, .1)
+    if S.LH > 2.25: seg(x1, z1, x2, z2, S.LY + 2.15, S.LH - 2.15, m, .098)   # 1 mm in from the wall faces: no coplanar overlap
 
 def w(x1, z1, x2, z2, gaps=(), m='wall'):
     """wall on the current floor; gaps: (from, to[, side[, door material]]) in metres along it, each with a frame,
@@ -345,7 +345,7 @@ def w(x1, z1, x2, z2, gaps=(), m='wall'):
         lintel(ax, az, bx_, bz, m)
         hd = min(2.15, LH)
         seg(ax, az, ax + ux * .05, az + uz * .05, LY, hd, 'skirt', .14, s=False); seg(bx_ - ux * .05, bz - uz * .05, bx_, bz, LY, hd, 'skirt', .14, s=False)
-        if LH > 2.2: seg(ax, az, bx_, bz, LY + 2.1, .06, 'skirt', .14, s=False)
+        if LH > 2.2: seg(ax, az, bx_, bz, LY + 2.1, .06, 'skirt', .138, s=False)
         if side:
             nx, nz = -uz * side, ux * side; dw = g1 - g0 - .1; hx, hz = ax + ux * .07, az + uz * .07
             rseg(hx + nx * .06, hz + nz * .06, hx + nx * (dw + .06), hz + nz * (dw + .06), LY + .01, 2.07, dm, .04, .008, s=False)
@@ -358,7 +358,9 @@ def w(x1, z1, x2, z2, gaps=(), m='wall'):
         a = g1
     if a < L: parts.append((a, L))
     for p0, p1 in parts:
-        seg(x1 + ux * p0, z1 + uz * p0, x1 + ux * p1, z1 + uz * p1, LY, LH, m, .1, ext=.1)
+        # each end runs on 4.9 cm: into the wall it meets (or a door frame) but 1 mm short of its far face. Faces that
+        # lie on top of each other bake black (each blocks the other's light rays)
+        seg(x1 + ux * p0, z1 + uz * p0, x1 + ux * p1, z1 + uz * p1, LY, LH, m, .1, ext=.098)
         if m == 'wall' and p1 - p0 > .12: seg(x1 + ux * p0, z1 + uz * p0, x1 + ux * p1, z1 + uz * p1, LY, .09, 'skirt', .124, s=False)
 
 def arc_pts(cx, cz, r, a0, a1, n): return [(cx + r * math.sin(a0 + (a1 - a0) * i / n), cz + r * math.cos(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
@@ -482,8 +484,9 @@ def stair(segs, wid, base, rise, n, rails='', so=None):
         return (p[0] + nx * wid / 2 * k, p[1] + nz * wid / 2 * k), (p[0] - nx * wid / 2 * k, p[1] - nz * wid / 2 * k)
     def samples(d0, d1, step=.06):
         N = max(1, math.ceil((d1 - d0) / step)); return [d0 + (d1 - d0) * i / N for i in range(N + 1)]
+    kl, kr = (.97 if 'l' in rails else 1.0), (.97 if 'r' in rails else 1.0)   # treads end in the band or glass, not through it
     def outl(d0, d1, step=.12):
-        ds = samples(d0, d1, step); return [edge(d)[0] for d in ds] + [edge(d)[1] for d in ds[::-1]]
+        ds = samples(d0, d1, step); return [edge(d, kl)[0] for d in ds] + [edge(d, kr)[1] for d in ds[::-1]]
     if not so.get('solid'):
         for i in range(n):
             top = base + (i + 1) * rise; dep = .055 if so.get('thin') else rise + .09
@@ -496,7 +499,7 @@ def stair(segs, wid, base, rise, n, rails='', so=None):
             lo, hi, pts = [], [], []
             for i in range(N):
                 d = min(L, i * L / (N - 1)); q = edge(d, .97)[k]; y = base + rise + (n - 1) * rise * d / L
-                lo.append((q[0], y - drop, q[1])); hi.append((q[0], y + .9, q[1])); pts.append((q[0], y + .93, q[1]))
+                lo.append((q[0], y - drop, q[1])); hi.append((q[0], y + (so.get('bandTop', .9) if rm != 'glass' else .9), q[1])); pts.append((q[0], y + .93, q[1]))
             if rm and rm != 'glass':
                 # a solid band (stringer) of real thickness, smooth both faces
                 inner = [edge(min(L, i * L / (N - 1)), .97 - .02 / wid)[k] for i in range(N)]
@@ -511,6 +514,8 @@ def stair(segs, wid, base, rise, n, rails='', so=None):
                     p.face((a + 1, a + 3, b + 3, b + 1)); p.face((a, b, b + 2, a + 2))
                 p.face((0, 2, 3, 1)); a = 4 * (N - 1); p.face((a, a + 1, a + 3, a + 2))
                 add(_fix(p), rm)
+                if side in so.get('glassOn', ''):   # glass on top of a low band, up to the handrail
+                    ribbon(hi, [(x, y + .9 - so.get('bandTop', .9), z) for x, y, z in hi], 'glass'); add(g_tube(pts, N * 2, .025, 8), 'oak', s=False)
             else: ribbon(lo, hi, 'glass')
             if not so.get('rm') or so.get('cap') or rm == 'glass': add(g_tube(pts, N * 2, .035 if so.get('cap') else .025, 8), 'oak', s=False)
         return

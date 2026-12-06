@@ -52,9 +52,10 @@ def build():
     w(12.76, 3.47, 12.76, 3.69); glassA(12.76, 3.69, 4.2); w(12.76, 4.2, 12.76, 4.6)
     # street front behind the folding gate: the same arched glazing, one panel slid open for the way in
     glassA(13.97, .2, 1.5); glassA(13.92, .26, 1.45); glassA(13.97, 2.5, 3.49)
-    # spiral stair as the plans draw it: 1.4 m outer radius round an open core; a twisting oak band on the inner edge
-    # carries the thin oak treads, a glass balustrade with an oak handrail on the outer edge (renders p12)
-    stair([{'c': [8.97, 1.43], 'r': .875, 'a0': -5 * DEG, 'a1': 272 * DEG}], 1.05, 0, 2.8 / 17, 17, 'lr', {'thin': True, 'rm': 'oakD', 'rmR': 'glass', 'drop': .32, 'mat': 'oak'})
+    # spiral stair as the plans draw it: 1.4 m outer radius round an open core; thin pale oak treads between two low
+    # twisting oak bands, the outer one ('l') carrying a glass balustrade with an oak handrail (renders p12, p13)
+    stair([{'c': [8.97, 1.43], 'r': .875, 'a0': -5 * DEG, 'a1': 272 * DEG}], 1.05, 0, 2.8 / 17, 17, 'lr',
+          {'thin': True, 'rm': 'oak', 'rmR': 'oak', 'bandTop': .12, 'glassOn': 'l', 'drop': .34, 'mat': 'oak'})
     # kitchen (plan): an L of sage shaker units along the party wall (farmhouse sink) and back along the window wall, where
     # the induction hob sits over an oven and the run ends in a rounded corner with a white upstand (renders)
     wardrobe(.8, 3.7, .12, .73, .84, 'sage', '+z', .62, .14)
