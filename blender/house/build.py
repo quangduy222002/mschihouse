@@ -126,7 +126,9 @@ for g in BUILDERS:
         ob = bpy.data.objects.new(f'{g}|{mname}', mesh_from(parts, f'{g}|{mname}', tile(mname)))
         ob.data.materials.append(bpy.data.materials.get(mname) or make_mat(mname)); coll.objects.link(ob); objs.setdefault(g, []).append(ob)
         if mname in TWO_SIDED:                       # the back as its own faces, so each side gets its own light-map texels
-            me = ob.data.copy(); me.flip_normals(); bk = bpy.data.objects.new(f'{g}|{mname}|b', me)
+            me = ob.data.copy(); me.flip_normals(); me.update()
+            for v in me.vertices: v.co += v.normal * .002   # 2 mm behind the front: coincident, each blocks the other's bake rays
+            bk = bpy.data.objects.new(f'{g}|{mname}|b', me)
             bk.data.materials[0] = ob.data.materials[0]; coll.objects.link(bk); objs[g].append(bk)
     for n, (fl, p) in enumerate(COL.get(g, [])):
         me = bpy.data.meshes.new(f'col{n}'); me.from_pydata([(x, -z, y) for x, y, z in p.v], [], p.f)
