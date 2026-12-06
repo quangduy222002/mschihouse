@@ -23,14 +23,18 @@ def build():
     prism([[3.71, .1], [4.72, .1], [4.72, .33], [3.71, .33]], 0, LH, 'wall'); bx(3.71, 4.72, LH - .02, LH, .33, .335, 'skirt', s=False)
 
     # ---- stair S2 up to the 2nd floor: the platform is step 1, steps 2-8 run back along the party wall, step 9 is a
-    # half-round landing inside the curved wall of WC 03 above, steps 10-16 come forward; solid white balustrades
+    # half-round landing inside the curved wall of WC 03 above, steps 10-16 come forward; solid white balustrades,
+    # white and oak treads in turn, the platform white (render p27)
     stair([{'a': [6.2, 4.07], 'b': [4.5, 4.07], 'n': 7}, {'c': [4.5, 3.575], 'r': .495, 'a0': 0, 'a1': -PI, 'n': 1}, {'a': [4.5, 3.08], 'b': [6.2, 3.08], 'n': 7}],
-          .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'lr', {'solid': True, 'foot': .3, 'arrive': 5.4})
+          .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'r', {'solid': True, 'foot': .3, 'arrive': 5.4, 'treads': ['oak', 'white']})
+    # one plaster wall between the flights up to the 2nd floor, where the S3 flight's balustrade carries on (render
+    # p27); an inner balustrade would have to wrap the landing's 4.5 cm inner radius and twists into a loose sheet
+    bx(4.75, 6.2, 0, 5.4 - LY, 3.53, 3.62, 'wall'); bx(4.45, 4.75, .8, 5.4 - LY, 3.53, 3.62, 'wall')   # over the kitchen void it starts under the landing
     # low plaster wall closing the slab edge under the flights
     seg(4.75, 3.53, 4.75, 4.6, LY, .82, 'wall', .1); seg(4.75, 2.52, 4.75, 3.53, LY, 1.28, 'wall', .1)
     # platform at the foot of the stair (plan: the step's edge runs on from the flights' divider and sweeps into the wall)
     pts = [[6.2, 3.57], [6.81, 3.57]] + arc(6.81, 3.01, .56, 0, PI / 2, 10)[1:] + [[7.4, 3.01], [7.4, 4.6], [6.2, 4.6]]
-    prism(pts, 0, 2.6 / 17 - .03, 'white'); prism(pts, 2.6 / 17 - .03, 2.6 / 17, 'oak', s=False, w=True)
+    prism(pts, 0, 2.6 / 17 - .03, 'white'); prism(pts, 2.6 / 17 - .03, 2.6 / 17, 'white', s=False, w=True)
     # oak ceiling over the platform with the same outline (renders), glowing spheres on the platform and a step
     prism(pts, LH - .03, LH, 'oak', s=False)
     for x, z, y, r in ((6.62, 4.25, .153, .17), (5.1, 4.3, 6 * 2.6 / 17, .11)):

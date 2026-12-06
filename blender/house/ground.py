@@ -106,8 +106,9 @@ def build():
     rb(2.98, 3.2, .88, 1.22, 4.3, 4.5, 'cream', .03, s=False)
     for x, y, h in ((3.3, 1.535, .2), (3.5, 1.535, .14), (3.9, 1.985, .22), (4.05, 1.985, .12)): cyl(x, 4.46, .045, LY + y, h, 'pot', s=False, n=12, rtop=.03)
     # double-height kitchen (x 0.1-4.7, the mezzanine stops at the living-room wall): curved vault where the walls meet the 2nd-floor slab
-    for zc, t0 in ((.1 + 1.4, PI / 2), (4.6 - 1.4, 0)):
-        add(g_cyl(1.4, 1.4, 4.6, 24, True, t0, PI / 2).place((2.4, 5.25 - 1.4, zc), (0, 0, PI / 2)), 'wallD', s=False)
+    # The party-wall cove stops at the mezzanine stair's landing (x 3.55), which flies over the kitchen there
+    for zc, t0, x0 in ((.1 + 1.4, PI / 2, 4.7), (4.6 - 1.4, 0, 3.55)):
+        add(g_cyl(1.4, 1.4, x0 - .1, 24, True, t0, PI / 2).place(((.1 + x0) / 2, 5.25 - 1.4, zc), (0, 0, PI / 2)), 'wallD', s=False)
     # living (renders, on the plan's sofa footprint): a false wall on the party wall with three carved shelf slots, a curved
     # two-piece boucle sofa, the brown armchair where the plan draws the chaise, a big round two-tier table, oval jute rug
     sh = R(5.0, 8.2, 0, LH)

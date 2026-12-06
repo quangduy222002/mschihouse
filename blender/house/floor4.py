@@ -167,7 +167,7 @@ def build():
     slab(14.85, rectP(0, 10.45, 0, 4.7), [rectP(.15, 2.35, 1.62, 4.55), f4_well, circP(4.55, 3.85, .32, 24)], 'conc')
     box(10.35, 10.55, 14.85, TOP, .1, 4.6, 'plaster')
     # glass-block skylight over the back stair; glass over the light well and the round skylight; water tank + solar panels
-    box(.15, 2.35, 14.82, 14.84, 1.62, 4.55, 'frost', s=False)
+    box(.15, 2.35, 14.82, 14.84, 1.62, 4.55, mat('sky', color='#ffffff', emissive='#fffdf8', emissiveIntensity=2), s=False)   # glows white (p78-79)
     x = .15
     while x <= 2.36: box(x - .02, x + .02, 14.7, 14.84, 1.62, 4.55, 'white', s=False); x += .44
     z = 1.62

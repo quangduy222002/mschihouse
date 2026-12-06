@@ -522,8 +522,9 @@ def stair(segs, wid, base, rise, n, rails='', so=None):
     # ---- solid style: oak-clad steps, a smooth plaster soffit, thick plaster balustrades that roll down at the foot
     for i in range(n):
         top = base + (i + 1) * rise; d0, d1 = dAt(i), dAt(i + 1)
-        add(flat_ext(outl(d0 + .025, d1), top - rise - .03, top - .04), 'oak', s=False)
-        add(flat_ext(outl(d0, d1), top - .04, top), 'oak', s=False, w=True)
+        tm = so.get('treads', ['oak'])[i % len(so.get('treads', ['oak']))]   # tread finishes, cycled (render)
+        add(flat_ext(outl(d0 + .025, d1), top - rise - .03, top - .04), tm, s=False)
+        add(flat_ext(outl(d0, d1), top - .04, top), tm, s=False, w=True)
     if so.get('arrive', 0) > base + n * rise:
         a, b = edge(L); ribbon([(a[0], base + n * rise - .05, a[1]), (b[0], base + n * rise - .05, b[1])], [(a[0], so['arrive'], a[1]), (b[0], so['arrive'], b[1])], 'oakD', s=False)
     nose = lambda d: base + rise * (min(n, iAt(max(0, d))) + 1)

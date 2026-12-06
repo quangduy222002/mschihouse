@@ -80,7 +80,7 @@ def build():
 
     # ---------- stair to the 3rd floor (S3): 8 treads up the hall flight, then 9 winders round (4.45, 2.6) over WC 03
     stair([{'a': [6.2, 4.05], 'b': [4.45, 4.05], 'n': 8}, {'c': [4.45, 2.6], 'r': 1.45, 'a0': 0, 'a1': -PI / 2, 'n': 9}], .9, 5.4, 3.0 / 17, 17, 'l',
-          {'solid': True, 'wall': 'r', 'slat': 'r', 'foot': .3})
+          {'solid': True, 'wall': 'r', 'foot': .3})   # plain plaster both sides (p38-39)
 
     # ---------- bedroom 03: graphite greys, low grey bed against the back wall, grey desk with a white return ----------
     skin(.1, 2.35, 4.55, 4.6, LH, 'g1'); skin(.1, 2.35, .1, .15, LH, 'g1')

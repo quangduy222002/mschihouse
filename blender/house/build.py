@@ -115,6 +115,9 @@ def mesh_from(parts, name, uv_tile=1.0):
     me.set_sharp_from_angle(angle=math.radians(40))
     return me
 
+# Pieces seen from both sides (stair soffits and balustrades, vault coves): a double-sided material bakes one side and
+# shows that light on the other too, black where the baked side faces a wall. Build them with a flipped copy instead.
+TWO_SIDED = {'wallD', 'oakD', 'fluteD'}
 objs = {}     # group -> [render objects]
 cols = {}     # group -> [collision objects]
 for g in BUILDERS:
@@ -122,6 +125,9 @@ for g in BUILDERS:
     for mname, parts in PARTS.get(g, {}).items():
         ob = bpy.data.objects.new(f'{g}|{mname}', mesh_from(parts, f'{g}|{mname}', tile(mname)))
         ob.data.materials.append(bpy.data.materials.get(mname) or make_mat(mname)); coll.objects.link(ob); objs.setdefault(g, []).append(ob)
+        if mname in TWO_SIDED:                       # the back as its own faces, so each side gets its own light-map texels
+            me = ob.data.copy(); me.flip_normals(); bk = bpy.data.objects.new(f'{g}|{mname}|b', me)
+            bk.data.materials[0] = ob.data.materials[0]; coll.objects.link(bk); objs[g].append(bk)
     for n, (fl, p) in enumerate(COL.get(g, [])):
         me = bpy.data.meshes.new(f'col{n}'); me.from_pydata([(x, -z, y) for x, y, z in p.v], [], p.f)
         ob = bpy.data.objects.new(f'col|{fl}|{n}', me); ob['col'] = fl; coll.objects.link(ob); ob.hide_render = True
@@ -225,15 +231,15 @@ for g in GROUPS:
     for o in targets: o.data.uv_layers.active = o.data.uv_layers['UVMap']
     if not opt.get('nobake'):
         img = bpy.data.images.new('lm_' + g, SIZE, SIZE, float_buffer=True)
-        for o in targets:
-            m = o.data.materials[0]; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; t.name = 'bake'; m.node_tree.nodes.active = t
+        for m in {o.data.materials[0] for o in targets}:          # a two-sided piece's copy shares its material
+            t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; t.name = 'bake'; m.node_tree.nodes.active = t
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True, uv_layer='lm')
         nrm = bpy.data.images.new('nrm_' + g, SIZE, SIZE, float_buffer=True)
-        for o in targets: o.data.materials[0].node_tree.nodes['bake'].image = nrm
+        for m in {o.data.materials[0] for o in targets}: m.node_tree.nodes['bake'].image = nrm
         keep = scn.cycles.samples; scn.cycles.samples = 1
         bpy.ops.object.bake(type='NORMAL', normal_space='OBJECT', use_clear=True, uv_layer='lm'); scn.cycles.samples = keep
         n = np.array(nrm.pixels[:], dtype=np.float32).reshape(-1, 4); n[:, :3] = n[:, :3] * 2 - 1; nrm.pixels.foreach_set(n.ravel())
-        for o in targets: nt = o.data.materials[0].node_tree; nt.nodes.remove(nt.nodes['bake'])
+        for m in {o.data.materials[0] for o in targets}: m.node_tree.nodes.remove(m.node_tree.nodes['bake'])
         px = denoise(img, nrm)
         c = np.clip(px[..., :3] * SCALE, 0, 1)
         c = np.where(c <= .0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - .055)

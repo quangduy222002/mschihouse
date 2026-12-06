@@ -759,7 +759,7 @@
  },
  "dwood": {
   "type": "MeshStandardMaterial",
-  "color": "#6d5848",
+  "color": "#5b5048",
   "roughness": 0.45,
   "metalness": 0,
   "map": {
@@ -1365,7 +1365,7 @@
   "alphaMap": null,
   "transparent": false,
   "opacity": 1,
-  "double": true,
+  "double": false,
   "emissive": "#000000",
   "emissiveIntensity": 1
  },
@@ -1384,7 +1384,7 @@
   "alphaMap": null,
   "transparent": false,
   "opacity": 1,
-  "double": true,
+  "double": false,
   "emissive": "#000000",
   "emissiveIntensity": 1
  },
@@ -1394,7 +1394,7 @@
   "roughness": 0.6,
   "metalness": 0,
   "map": {
-   "name": "flute",
+   "name": "fluteP",
    "repeat": [
     1,
     1
@@ -1403,7 +1403,7 @@
   "alphaMap": null,
   "transparent": false,
   "opacity": 1,
-  "double": true,
+  "double": false,
   "emissive": "#000000",
   "emissiveIntensity": 1
  },
