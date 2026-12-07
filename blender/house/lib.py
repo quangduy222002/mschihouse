@@ -523,8 +523,17 @@ def stair(segs, wid, base, rise, n, rails='', so=None):
     for i in range(n):
         top = base + (i + 1) * rise; d0, d1 = dAt(i), dAt(i + 1)
         tm = so.get('treads', ['oak'])[i % len(so.get('treads', ['oak']))]   # tread finishes, cycled (render)
+        ki = so.get('oakInset')   # oak blocks only on part of the width; the white steps run on under them (p27)
+        if ki is not None and tm == 'oak':
+            ol = lambda a, b: [edge(d, ki)[0] for d in samples(a, b, .12)] + [edge(d, kr)[1] for d in samples(a, b, .12)[::-1]]
+            add(flat_ext(ol(d0 + .025, d1), top - rise - .03, top - .04), tm, s=False)
+            add(flat_ext(ol(d0, d1), top - .04, top), tm, s=False, w=True)
+            continue
         add(flat_ext(outl(d0 + .025, d1), top - rise - .03, top - .04), tm, s=False)
         add(flat_ext(outl(d0, d1), top - .04, top), tm, s=False, w=True)
+        if ki is not None and i + 1 < n and so['treads'][(i + 1) % len(so['treads'])] == 'oak':
+            d2 = dAt(i + 2); ow = lambda a, b: [edge(d, kl)[0] for d in samples(a, b, .12)] + [edge(d, -ki)[1] for d in samples(a, b, .12)[::-1]]
+            add(flat_ext(ow(d1, d2), top - .04, top), tm, s=False, w=True); add(flat_ext(ow(d1 + .025, d2), top - rise - .03, top - .04), tm, s=False)
     if so.get('arrive', 0) > base + n * rise:
         a, b = edge(L); ribbon([(a[0], base + n * rise - .05, a[1]), (b[0], base + n * rise - .05, b[1])], [(a[0], so['arrive'], a[1]), (b[0], so['arrive'], b[1])], 'oakD', s=False)
     nose = lambda d: base + rise * (min(n, iAt(max(0, d))) + 1)

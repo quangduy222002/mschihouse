@@ -84,13 +84,18 @@ def wardrobe(x0, x1, z0, z1, h, m, face, hy=1.0, hl=.35):
         p = (z0 if dx else x0) + along * i / n
         if dx: bx(x1 if dx > 0 else x0 - .004, x1 + .004 if dx > 0 else x0, .05, h - .05, p - .003, p + .003, 'grey', s=False)
         else: bx(p - .003, p + .003, .05, h - .05, z1 if dz > 0 else z0 - .004, z1 + .004 if dz > 0 else z0, 'grey', s=False)
-        if i % 2:
+        if i % 2 and hl:
             if dx: bx(x1 if dx > 0 else x0 - .03, x1 + .03 if dx > 0 else x0, hy, hy + hl, p - .06, p - .045, 'brass', s=False)
             else: bx(p - .06, p - .045, hy, hy + hl, z1 if dz > 0 else z0 - .03, z1 + .03 if dz > 0 else z0, 'brass', s=False)
 
 def wardrobeShaker(x0, x1, z0, z1, h, m, face):
-    wardrobe(x0, x1, z0, z1, h, m, face, 1.0, .08)
+    wardrobe(x0, x1, z0, z1, h, m, face, 1.0, 0)
     dx, dz = DIR[face]; along = z1 - z0 if dx else x1 - x0; n = max(1, round(along / .5)); fx = x1 if dx > 0 else x0; fz = z1 if dz > 0 else z0
+    for i in range(1, n, 2):   # a pair of small round chrome knobs at each meeting pair of doors, just above the rail (p70)
+        for o in (-.06, .06):
+            p = (z0 if dx else x0) + along * i / n + o
+            k = g_sphere(.022, 10, 6)
+            add(k.move(fx + .025 * dx, S.LY + 1.1, p) if dx else k.move(p, S.LY + 1.1, fz + .025 * dz), 'chrome', s=False)
     for i in range(n):
         for y0, y1 in ((.12, 1.05), (1.15, h - .12)):
             a = (z0 if dx else x0) + along * i / n + .07; b = (z0 if dx else x0) + along * (i + 1) / n - .07

@@ -26,7 +26,7 @@ def build():
     # half-round landing inside the curved wall of WC 03 above, steps 10-16 come forward; solid white balustrades,
     # white and oak treads in turn, the platform white (render p27)
     stair([{'a': [6.2, 4.07], 'b': [4.5, 4.07], 'n': 7}, {'c': [4.5, 3.575], 'r': .495, 'a0': 0, 'a1': -PI, 'n': 1}, {'a': [4.5, 3.08], 'b': [6.2, 3.08], 'n': 7}],
-          .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'r', {'solid': True, 'foot': .3, 'arrive': 5.4, 'treads': ['oak', 'white']})
+          .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'r', {'solid': True, 'foot': .3, 'arrive': 5.4, 'treads': ['oak', 'white'], 'oakInset': -.1})
     # one plaster wall between the flights up to the 2nd floor, where the S3 flight's balustrade carries on (render
     # p27); an inner balustrade would have to wrap the landing's 4.5 cm inner radius and twists into a loose sheet
     vshape(Shape().move_to(4.75, LY).line_to(6.62, LY).bezier_to(6.25, LY + .1, 6.2, LY + .6, 6.2, LY + 1.5).line_to(6.2, 5.4).line_to(4.75, 5.4), 'x', 3.53, .09, 'wall', s=True)   # its foot flares onto the platform (p27)

@@ -58,9 +58,15 @@ def build():
     stair([{'a': [1.77, 2.59], 'b': [1.77, 3.53], 'n': 2}, {'c': [1.255, 3.53], 'r': .515, 'a0': PI / 2, 'a1': -PI / 2, 'n': 2},
            {'a': [.74, 3.53], 'b': [.74, 1.2], 'n': 8}, {'c': [1.255, 1.2], 'r': .515, 'a0': -PI / 2, 'a1': -1.5 * PI, 'n': 2},
            {'a': [1.77, 1.2], 'b': [1.77, 1.97], 'n': 2}], .92, 8.4, 3.0 / 17, 16, 'r', {'solid': True, 'slat': 'l', 'arrive': 11.4, 'foot': .3})
-    # spine wall between the flights, rounded at both ends; on the 4th floor it is the guard beside the hole
-    bx(1.2, 1.31, 0, 3.95, 1.2, 3.06, 'wall'); bx(1.2, 1.31, 0, LH, 3.06, 3.53, 'wall')
-    cyl(1.255, 1.2, .055, LY, 3.95, 'wall', n=16); cyl(1.255, 3.53, .055, LY, LH, 'wall', n=16); cap([[1.255, 1.2], [1.255, 3.06]], LY + 3.95, .055)
+    # no wall between the flights (renders p58, p78-79): a solid plaster balustrade 0.9 m above the back flight, rising
+    # with the arriving flight, and above the slab the 4th-floor guard beside the hole; open in between
+    y2 = lambda z: .9 + .88 + (3.53 - z) * .176 / .29   # 0.9 m over the back flight's nosings
+    vshape(Shape([(3.53, LY), (1.2, LY), (1.2, LY + 3.54), (1.97, LY + 3.72), (1.97, LY + y2(1.97)), (3.53, LY + y2(3.53))]), 'z', 1.31, .11, 'wall', s=True)
+    vshape(Shape([(1.97, LY + 2.8), (3.11, LY + 2.8), (3.11, LY + 3.95), (1.97, LY + 3.95)]), 'z', 1.31, .11, 'wall', s=True)
+    cyl(1.255, 1.2, .055, LY, 3.54, 'wall', n=16)
+    for z0, z1, y0, y1 in ((3.53, 1.97, y2(3.53), y2(1.97)), (1.2, 1.97, 3.54, 3.72)):   # rounded caps
+        add(g_tube([(1.255, LY + y0, z0), (1.255, LY + y1, z1)], 2, .055, 10), 'wall', s=False)
+    cap([[1.255, 1.97], [1.255, 3.11]], LY + 3.95, .055)
     arcW(1.255, 3.53, 1.08, PI / 2, -PI / 2, 'wall', LY, LH, .1)   # curved wall round the back turn
     # laundry (plan + renders 59-62)
     wardrobe(.12, 1.76, .12, .7, .86, 'white', '+z', .7, 0); rb(.1, 3.0, .86, .9, .1, .72, 'white', .008)
@@ -117,8 +123,13 @@ def build():
     bx(10.95, 11.4, 1.85, 1.87, 1.85, 1.87, 'chrome', s=False); rb(11.07, 11.27, 1.15, 1.82, 1.8, 1.92, 'linen', .03, s=False)
     archZ(12.58, 2.6, 4.6, 2.72, 4.3, 2.6); vshape(A(2.72, 4.3, 0, 2.6), 'z', 12.585, .012, 'glass', s=True)
     vshape(holes(A(2.72, 4.3, 0, 2.6), [A(2.77, 4.25, .05, 2.55)]), 'z', 12.6, .05, 'white')
-    bx(12.555, 12.6, 0, 2.6, 3.49, 3.53, 'white', s=False)
-    for y in (.9, 1.81): bx(12.555, 12.6, y - .02, y + .02, 2.75, 4.27, 'white', s=False)
+    # muntins (p70-71): three panes across below the spring line, four rows, two concentric fan arcs in the head
+    for z in (3.0, 4.0): bx(12.555, 12.6, .05, 1.81, z - .016, z + .016, 'white', s=False)
+    for y in (.5, .95, 1.39, 1.81): bx(12.555, 12.6, y - .016, y + .016, 2.75, 4.27, 'white', s=False)
+    for r in (.25, .5):
+        ring = [(3.51 + r * math.cos(PI * i / 16), LY + 1.81 + r * math.sin(PI * i / 16)) for i in range(17)]
+        ring += [(3.51 + (r - .032) * math.cos(PI * i / 16), LY + 1.81 + (r - .032) * math.sin(PI * i / 16)) for i in range(16, -1, -1)]
+        vshape(Shape(ring), 'z', 12.6, .045, 'white')
     curtain(12.48, 2.75, 3.15, .05, LH - .1); curtain(12.48, 3.9, 4.3, .05, LH - .1); cloud(10.27, 3.11, LY + 2.25)
     curtain(1.52, 8.05, 8.95, .05, 2.3, 'x')
     # WC 04 (plan + renders 73-75): pink vertical tiles, a long mint vanity on the party wall, the toilet in front of the
@@ -132,9 +143,11 @@ def build():
     bx(11.55, 12.1, .845, .868, .2, .46, basin, s=False); seg(11.82, .13, 11.82, .26, LY + 1.02, .022, 'chrome', .022, s=False)
     bx(11.47, 12.13, .95, LH - .22, .13, .15, 'mirror', s=False); bx(11.2, 12.42, LH - .22, LH, .58, .62, 'wall', s=False); bx(11.2, 12.42, LH - .012, LH - .005, .13, .58, 'led', s=False)
     for x0, x1 in ((11.22, 11.47), (12.13, 12.38)):
-        vshape(holes(R(x0, x1, 1.0, 2.3), [A(x0 + .02, x1 - .02, 1.0, 2.28)]), 'x', .12, .2, 'white'); bx(x0, x1, 1.0, 2.28, .12, .13, 'pinkW', s=False)
-        for y in (1.0, 1.4, 1.8): bx(x0 + .02, x1 - .02, y, y + .02, .13, .32, 'white', s=False)
-        cyl((x0 + x1) / 2, .22, .035, LY + 1.42, .12, 'white', s=False, n=10)
+        vshape(holes(R(x0, x1, .86, LH - .22), [P(x0 + .03, x1 - .03, .95, 2.35)]), 'x', .45, .12, 'white')
+        for a, b in ((x0, x0 + .02), (x1 - .02, x1)): bx(a, b, .86, LH - .22, .12, .45, 'white')
+        bx(x0, x1, LH - .24, LH - .22, .12, .45, 'white'); bx(x0 + .02, x1 - .02, .86, LH - .24, .13, .14, 'white', s=False)
+        for y in (1.25, 1.6, 1.95): bx(x0 + .03, x1 - .03, y, y + .02, .14, .5, 'white', s=False)
+        cyl((x0 + x1) / 2, .4, .035, LY + 1.27, .12, 'white', s=False, n=10)
     skin(10.45, 11.45, 1.48, 1.5, 2.3, 'pinkV'); skin(11.55, 11.58, 1.55, 2.5, 2.3, 'pinkV')
     toilet(10.8, .93, '+x')
     sector(12.46, 2.6, 0, 1.31, PI / 2, PI, 0, .012, 'grid', s=False); sector(12.46, 2.6, 1.29, 1.31, PI / 2, PI, 0, 2.3, 'grid', s=False)
