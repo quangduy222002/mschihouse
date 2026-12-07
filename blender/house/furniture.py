@@ -60,6 +60,15 @@ def chair(x, z, f, m='oak'):
     rb(x - .22, x + .22, .43, .49, z - .22, z + .22, m, .025)
     obox(x, z, f, -.24, -.19, -.21, .21, .49, .88, m, .02)
 
+def chairC(x, z, f, m='boucle'):
+    """kitchen chair (renders p14, p17): round cream boucle seat, a low curved back wrapping the rear, oak legs"""
+    dx, dz = DIR[f]; b = math.atan2(-dx, -dz)            # the back's side
+    for a in (b + .8, b - .8, b + 2.4, b - 2.4): cyl(x + .17 * math.sin(a), z + .17 * math.cos(a), .016, S.LY, .44, 'oak', s=False, n=8)
+    cyl(x, z, .23, S.LY + .42, .07, m, n=24)
+    from lib import sector, g_tube
+    sector(x, z, .17, .23, b - 1.25, b + 1.25, .49, .76, m)
+    add(g_tube([(x + .2 * math.sin(b + 1.25 * (i / 6 - 1)), S.LY + .76, z + .2 * math.cos(b + 1.25 * (i / 6 - 1))) for i in range(13)], 20, .035, 8), m, s=False)
+
 def desk(x0, x1, z0, z1, m='oak'):
     rb(x0, x1, .72, .76, z0, z1, m, .01)
     for x, z in ((x0 + .05, z0 + .05), (x1 - .05, z0 + .05), (x0 + .05, z1 - .05), (x1 - .05, z1 - .05)): bx(x - .02, x + .02, 0, .72, z - .02, z + .02, 'black')
@@ -215,4 +224,4 @@ def cloud(x, z, y):
     cyl(x, z, .006, y, S.LY + S.LH - y, 'white', s=False, n=4)
     for i in range(9):
         a = i * .7; r = (.2 + (i % 3) * .06) if i else 0
-        add(g_sphere(.16 - (i % 3) * .02, 16, 10).move(x + math.cos(a) * r, y - .08 + (i % 2) * .06, z + math.sin(a) * r), 'frost', s=False)
+        add(g_sphere(.16 - (i % 3) * .02, 16, 10).move(x + math.cos(a) * r, y - .08 + (i % 2) * .06, z + math.sin(a) * r), 'white', s=False)

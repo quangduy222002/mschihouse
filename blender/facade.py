@@ -233,7 +233,7 @@ def mat(name, rgb, rough=.9):
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough
     return m
-plaster, bronze, glass, grey = mat('plaster', (.80, .69, .60)), mat('bronze', (.28, .19, .12), .5), mat('glass', (.03, .03, .035), .2), mat('context', (.6, .6, .62))
+plaster, bronze, glass, grey = mat('plaster', (.76, .70, .65)), mat('bronze', (.28, .19, .12), .5), mat('glass', (.03, .03, .035), .2), mat('context', (.6, .6, .62))
 for o in export: o.data.materials.append(bronze if o.name.startswith('cap') else glass if o.name.startswith('slot') else plaster)
 for o in context: o.data.materials.append(grey if o.name == 'ground' else plaster)
 

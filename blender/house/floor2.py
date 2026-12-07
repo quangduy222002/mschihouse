@@ -52,6 +52,8 @@ def build():
     # hall end: wall with a pill-shaped window onto the light well; rounded corner at the party wall
     vshape(holes(R(6.3, 7.3, 0, LH), [P(6.55, 7.05, .45, 2.35)]), 'x', 1.28, .1, 'wall', s=True)
     vshape(P(6.55, 7.05, .45, 2.35), 'x', 1.325, .01, 'glass')
+    # a potted tree in the light well right behind the pill window, on a plaster ledge (render p38)
+    bx(6.35, 7.25, -.06, 0, .3, 1.2, 'wall'); plant(6.8, .78, LY, 1.4)
     arcW(6.61, 3.85, .75, 0, PI / 2, 'wall', LY, LH, .1)
     # balustrade wall carried from the stair into the hall, rounded end
     seg(6.2, 3.62, 6.78, 3.62, LY, .95, 'wall', .08); cyl(6.78, 3.62, .04, LY, .95, 'wall', n=12)
@@ -63,9 +65,10 @@ def build():
     # master closet | bedroom 02: partition with an arched opening and two hidden cupboard doors
     w(9.36, 1.33, 9.36, 2.45); w(9.36, 3.45, 9.36, 4.6); archTop(9.36, 2.45, 3.45, 2.0, .1)
     for x, f in ((9.31, '-x'), (9.41, '+x')): knobPanel(x, 1.5, 2.3, f); knobPanel(x, 3.62, 4.42, f)
-    # bedroom 02 | WC 02: sliding door (plan), the leaf parked on the bathroom side over the wall, black track
+    # bedroom 02 | WC 02: a white flush door with a black lever, drawn closed (render p48)
     vshape(holes(R(.1, 1.33, 0, LH), [A(.6, 1.2, 1.2, 2.3)]), 'z', 10.42, .1, 'wall', s=True); vshape(A(.6, 1.2, 1.2, 2.3), 'z', 10.375, .01, 'frost')
-    w(12.77, 1.33, 10.37, 1.33, [(.09, .82, 0)]); rb(11.2, 11.97, .01, 2.08, 1.22, 1.26, 'white', .01, s=False); bx(11.1, 12.7, 2.1, 2.13, 1.2, 1.28, 'black', s=False)
+    w(12.77, 1.33, 10.37, 1.33, [(.09, .82, 0)]); bx(11.96, 12.67, .01, 2.08, 1.31, 1.35, 'white', s=False)
+    bx(12.02, 12.04, 1.0, 1.03, 1.35, 1.4, 'black', s=False); bx(12.04, 12.17, 1.0, 1.02, 1.39, 1.41, 'black', s=False)
     # front: French doors onto the planted balcony, wall between bedroom and shower, the bathroom's front corner
     w(12.77, 1.27, 12.77, 2.49); w(12.77, 4.3, 12.77, 4.6); w(12.77, .1, 12.77, .55)
     seg(12.77, 2.49, 12.77, 4.3, LY, 2.4, 'glass', .02); seg(12.77, 2.49, 12.77, 4.3, LY + 2.4, LH - 2.4, 'wall', .1)
@@ -138,7 +141,7 @@ def build():
     for a, b in ((9.5, 9.95), (10.1, 11.8)): mould(a, b, .25, 1.0, 1.4); mould(a, b, 1.1, LH - .6, 1.4)
     # the bed's head is on the WC 02 wall (plan); the TV wall faces it from the party wall
     bed2(10.05, 11.86, 1.4, 3.44, '-z', 'boucle', 'linen', 1.25)
-    for sg in (-1, 1): obox(10.955 + sg * .93, 1.43, '+z', 0, .35, -.08, .08, .3, 1.15, 'boucle', .05)
+    obox(10.955 - .93, 1.43, '+z', 0, .35, -.08, .08, .3, 1.15, 'boucle', .05)   # one nightstand: the WC door is on the other side (p48)
     standW(9.65, 1.72); lampT(9.65, 1.72, .6)
     # TV wall: built-out white panel between two round pilasters, recessed niche with an oak shelf, TV
     bx(10.15, 12.35, 0, .38, 4.2, 4.57, 'white'); bx(10.15, 12.35, .38, .62, 4.5, 4.57, 'white'); bx(10.15, 12.35, .62, 2.25, 4.2, 4.57, 'white')

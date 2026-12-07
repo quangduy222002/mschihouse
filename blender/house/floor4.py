@@ -3,7 +3,7 @@
 # The baked facade (blender/facade.py) is the terrace's front parapet, so there is no tiled one here.
 import math
 from lib import *
-from furniture import bed2, books, chair, curtain, monitor, shower, toilet, tree
+from furniture import bed2, books, chair, curtain, monitor, plant, shower, toilet, tree
 
 def f4_path(pts, n=32):
     """n+1 points evenly spaced along a smooth curve through [x, z] points (three's getSpacedPoints)"""
@@ -46,7 +46,7 @@ def build():
     well_top = [[14, 2.37], [13.84, 2.37]] + [list(p) for p in arc_pts(13.84, 3.45, 1.08, -PI, 0, 32)][1:-1] + [[13.84, 4.53], [14, 4.53]]
     slab(11.4, [[0, 0], [13.18, 0]] + f4_front + [[14, 2.36]] + well_top + [[14, 4.7], [0, 4.7]],
          [[[.28, 3.06], [1.31, 3.06], [1.31, 1.97], [2.23, 1.97], [2.23, 1.2]] + circP(1.255, 1.2, .975, 18, PI / 2, 1.5 * PI)[1:] + [[.28, 1.2]], f4_well], 'wood')
-    add(flat_patch([[10.45, .13], [14, .13], [14, 2.4]] + [list(p) for p in arc_pts(13.84, 3.45, 1.05, -PI, 0, 32)] + [[10.45, 4.5]], LY + .006), 'terraF', s=False); patch(2.45, 6.09, 3.16, 4.6, 'greT')
+    add(flat_patch([[10.45, .13], [14, .13], [14, 2.4]] + [list(p) for p in arc_pts(13.84, 3.45, 1.05, -PI, 0, 32)] + [[10.45, 4.5]], LY + .006), 'terraF', s=False); patch(2.45, 6.09, 3.16, 4.6, mat('stoneW', color='#e4ded5', roughness=.4))
 
     # ---------- hall + treadmill + stair hole ----------
     # guards round the stair hole: across the far flight, round the half turn, along the arriving flight
@@ -61,17 +61,19 @@ def build():
     # ---------- WC PN 05 ----------
     # study | WC wall; the white flush door sits right of the shower (renders), hinged at its far end, opening into the WC
     w(6.29, 3.115, 2.45, 3.115, [(1.77, 2.57, 1, 'white')]); w(6.14, 3.165, 6.14, 4.6)
-    skin(3.68, 6.09, 4.58, 4.6, 2.4, 'greT'); skin(6.07, 6.09, 3.17, 4.58, 2.4, 'greT'); skin(4.52, 6.07, 3.165, 3.185, 2.4, 'greT')
-    # long floating vanity from the shower glass to the side wall, a vessel basin, open oak shelf, LED mirror
+    skin(3.68, 6.09, 4.58, 4.6, 2.4, 'stoneW'); skin(6.07, 6.09, 3.17, 4.58, 2.4, 'stoneW'); skin(4.52, 6.07, 3.165, 3.185, 2.4, 'stoneW')   # large pale stone-look tiles (p87-88)
+    # long floating vanity from the shower glass to the side wall, a trough basin in the top, open oak shelf, a plain
+    # wide mirror and a tall white cabinet to the ceiling at the toilet end (p87-88)
     rb(3.7, 6.09, .78, .88, 4.18, 4.6, 'greige', .02); bx(3.7, 6.09, .3, .33, 4.22, 4.6, 'oak', s=False)
-    rb(4.3, 4.8, .88, .99, 4.22, 4.5, 'white', .05); cyl(4.55, 4.53, .012, LY + .88, .26, 'black', s=False, n=8); bx(4.54, 4.56, 1.1, 1.12, 4.42, 4.55, 'black', s=False)
-    bx(4.0, 5.1, 1.1, 2.0, 4.565, 4.58, 'mirror', s=False); bx(3.98, 5.12, 1.08, 2.02, 4.575, 4.58, 'lamp', s=False)
+    bx(4.2, 4.9, .8805, .883, 4.24, 4.48, mat('trough', color='#cfc8be', roughness=.4), s=False); cyl(4.55, 4.53, .012, LY + .88, .26, 'black', s=False, n=8); bx(4.54, 4.56, 1.1, 1.12, 4.42, 4.55, 'black', s=False)
+    bx(3.75, 5.05, 1.05, 2.1, 4.565, 4.58, 'mirror', s=False); rb(5.12, 6.06, .95, LH, 4.2, 4.58, 'white', .01)
+    for x in (5.43, 5.75): bx(x - .002, x + .002, .97, LH - .02, 4.196, 4.2, 'grey', s=False)
     toilet(5.7, 3.69, '-x')
     # D-shaped shower: the back is a tiled half round (plan: centre 3.12, 3.88, r .69), the front a glass screen at x 3.68
     # with a door hinged at the WC wall, opening inwards; wall mixer at the apex, square drain, rain head
     f4_prism([[3.14, 3.15], [2.45, 3.15], [2.45, 4.6], [3.14, 4.6]] + circP(3.14, 3.875, .69, 24, 0, -PI) + [[3.14, 3.185]], 0, LH, 'greT')
     seg(3.68, 3.79, 3.68, 4.58, LY, 2.05, 'glass', .02); seg(3.68, 3.17, 3.31, 3.66, LY, 2.05, 'glass', .02)
-    bx(3.67, 3.69, 2.05, 2.08, 3.17, 4.58, 'black', s=False); bx(3.67, 3.69, 0, 2.05, 3.77, 3.8, 'black', s=False)
+    for y in (.3, 1.75): bx(3.665, 3.695, y, y + .06, 3.76, 3.81, 'chrome', s=False)   # frameless glass, clamps only (p88)
     bx(2.85, 3.05, 0, .008, 3.78, 3.98, 'chrome', s=False); bx(2.45, 2.5, 1.0, 1.16, 3.83, 3.93, 'chrome', s=False); shower(2.95, 3.88)
 
     # ---------- study (Working Room) ----------
@@ -133,13 +135,11 @@ def build():
         for z in (z0, z1 - .04): bx(x - .02, x + .02, .03, 2.12, z, z + .04, 'bronze', s=False)
     bx(10.4, 10.5, .03, 2.12, 3.73, 3.77, 'bronze', s=False)
     curtain(10.36, 1.62, 2.12, .05, LH - .1)
-    # bed (plan: x 7.35-9.15, head on the curved wall), curved upholstered panel behind it, round drum nightstands, pendants
-    bed2(7.37, 9.13, 1.06, 3.21, '-z', 'boucle', 'linen', .8)
-    sector(8.35, 6.24, 5.3, 5.39, PI - .243, PI + .286, .2, 1.05, 'boucle')
-    for a in (PI - .243, PI + .286): cyl(8.35 + 5.35 * math.sin(a), 6.24 + 5.35 * math.cos(a), .06, LY + .2, .85, 'boucle', n=14)
+    # bed (plan: x 7.35-9.15, head on the curved wall), round drum nightstands, one pendant
+    bed2(7.37, 9.13, 1.06, 3.21, '-z', 'boucle', 'linen', .55)   # low, against the plain curved wall (p84-85)
     for x in (7.05, 9.45):
         cyl(x, 1.53, .2, LY, .5, 'white', n=28); bx(x - .2, x + .2, .25, .26, 1.32, 1.74, 'grey', s=False)
-        cyl(x + .05, 1.6, .006, LY + .95, LH - .95, 'black', s=False, n=4); cyl(x + .05, 1.6, .13, LY + .93, .02, 'white', s=False, n=20)
+        if x < 8: cyl(x + .05, 1.6, .006, LY + .95, LH - .95, 'black', s=False, n=4); cyl(x + .05, 1.6, .13, LY + .93, .02, 'white', s=False, n=20)   # one pendant (p84)
     # round ceiling coffer over the bed
     sh = poly([[6.3, 4.55], [10.4, 4.55], [10.4, 1.55], [10.2, 1.55]] + f4_arc(5.396, 10.15, 6.42) + [[6.3, 1.55]])
     sh.holes = [[(x, -z) for x, z in circP(8.35, 2.95, 1.25, 48)]]
@@ -157,8 +157,34 @@ def build():
     collide(flat_ext(arc_pts(13.84, 3.45, 1.15, -PI, 0, 24) + arc_pts(13.84, 3.45, 1.04, -PI, 0, 24)[::-1], LY, LY + 1.1))   # the recess wall
     f4_tail = f4_path(tail, 24)
     f4_band(f4_tail, .1, 0, 1.1, 'terraW'); f4_band(f4_tail, .14, 1.1, .03, 'greige', 0, s=False)
-    for x, z, r in ((13.75, 1.9, .3), (13.7, 1.3, .26), (13.62, .8, .24), (13.8, .55, .22)):
-        add(g_sphere(r, 12, 8).scale(1, .8, 1).move(x, LY + (.87 if z < 2.4 else .94) + r * .5, z), 'leaf2', s=False)
+    # the light well's recess wall, seen from the terrace: the same terracotta tile and cap as the parapets (p89-90)
+    arcW(13.84, 3.45, 1.165, -PI, 0, 'terraW', LY, 1.1, .02, s=False); sector(13.84, 3.45, 1.03, 1.2, -PI, 0, 1.1, 1.13, 'greige', s=False)
+    # a low S-curved bench in terracotta tile with a wide greige cap, from the bedroom door across the terrace; behind it a
+    # gravel garden against the parapets with small trees, ferns, rocks and white globes (p89-90)
+    bench = f4_path([[10.75, 1.2], [11.55, .98], [12.35, 1.2], [12.85, 1.75], [12.95, 2.45]], 32)
+    f4_band(bench, .32, 0, .42, 'terraW'); f4_band(bench, .42, .42, .05, 'greige', 0)
+    gr = mat('gravel', color='#dcd8d1', roughness=1)
+    add(flat_patch([list(p) for p in bench] + [[13.3, 2.3], [13.97, 2.36]] + [list(p) for p in tail[1:]] + [[10.75, .13]], LY + .03), gr, s=False)
+    for x, z, h in ((11.25, .55, 1.5), (12.45, .6, 1.8)): tree(x, z, LY + .03, h)
+    for x, z in ((10.95, .5), (11.8, .45), (12.9, 1.0), (13.35, 1.7), (12.1, .85)): plant(x, z, LY - .02, .7)
+    for x, z, r in ((11.55, .7, .12), (12.75, .75, .1), (13.2, 1.3, .13), (11.0, .85, .09)):
+        add(g_sphere(r, 16, 10).move(x, LY + .03 + r, z), 'white', s=False)
+    for x, z, r in ((11.9, .9, .1), (12.95, 1.45, .08), (13.55, 1.05, .09)):
+        add(g_sphere(r, 10, 6).scale(1.4, .6, 1).move(x, LY + .03 + r * .3, z), 'grey', s=False)
+    # oval canopy springing from the bedroom wall (p3, p89-90): a taupe fascia ring, white radial louvres round an open
+    # oval with a white rim, cylinder downlights under the ring
+    cx, cz, ax, az, Y = 12.25, 2.3, 1.75, 2.15, LY + 2.65
+    oval = lambda k, n=64: [(cx + ax * k * math.sin(2 * PI * i / n), -(cz + az * k * math.cos(2 * PI * i / n))) for i in range(n)]
+    def ring(k0, k1, y0, y1, m):
+        sh = Shape(oval(k1)); sh.holes = [oval(k0)]; add(flat_ext(sh, y0, y1), m, s=False)
+    tp = mat('canopy', color='#a08b78', roughness=.6)
+    ring(.8, 1.0, Y, Y + .3, tp); ring(.42, .46, Y + .1, Y + .3, 'white')
+    for i in range(44):
+        t = 2 * PI * (i + .5) / 44; sn, cs = math.sin(t), math.cos(t)
+        seg(cx + ax * .45 * sn, cz + az * .45 * cs, cx + ax * .81 * sn, cz + az * .81 * cs, Y + .16, .1, 'white', .025, s=False)
+    for i in range(14):
+        t = 2 * PI * (i + .5) / 14; x, z = cx + ax * .9 * math.sin(t), cz + az * .9 * math.cos(t)
+        if x > 10.6: cyl(x, z, .035, Y - .12, .12, 'white', s=False, n=10)
     cyl(10.95, .6, .38, LY, .6, 'potT', n=28, rtop=.42); tree(10.95, .6, LY + .6, 3.0, True)
     lamps([[1.6, 2.5], [1.0, 3.9], [4.0, 1.4], [4.9, 3.75], [3.0, 3.88], [7.1, 2.9], [9.65, 2.9]])
 
@@ -177,4 +203,3 @@ def build():
     add(g_cyl(.5, .5, 1.5, 24).rot_x(PI / 2).move(3.6, 15.5, 2.6), 'chrome')
     solar = mat('solar', color='#1d2a3a', metalness=.6, roughness=.2)
     for x in (6.6, 8.4): add(g_box(1.6, .04, 1.0).rot_x(-.25).move(x, 15.3, 3.4), solar)
-    # no canopy over the terrace: the renders show only sky above the facade's top (12.5)

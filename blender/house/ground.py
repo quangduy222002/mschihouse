@@ -2,7 +2,7 @@
 # kitchen under the double-height void, living room, WC 01, shoe closet (concept plan; shapes after renders p9-23).
 import math
 from lib import *
-from furniture import blobs, chair, fan, moto, obox, plant, toilet, tree, wardrobe
+from furniture import blobs, chair, chairC, fan, moto, obox, plant, toilet, tree, wardrobe
 
 def g_ext(pts, y0, y1, m, s=True, w=False): return add(flat_ext(pts, S.LY + y0, S.LY + y1), m, s=s, w=w)
 def g_patch(pts, m, dy=.006): return add(flat_patch(pts, S.LY + dy), m, s=False)
@@ -93,7 +93,7 @@ def build():
     cyl(3.16, 3.275, .38, LY, .74, 'terrW', n=32)
     rb(2.45, 2.98, .1, .74, 2.92, 3.63, 'sage', .015)
     for z in (2.915, 3.635): bx(2.45, 2.98, .42, .426, z - .003, z + .003, 'grey', s=False); bx(2.712, 2.718, .1, .74, z - .003, z + .003, 'grey', s=False)
-    for x in (1.01, 1.66, 2.31): chair(x, 3.88, '-z', 'boucle'); chair(x, 2.67, '+z', 'boucle')
+    for x in (1.01, 1.66, 2.31): chairC(x, 3.88, '-z'); chairC(x, 2.67, '+z')
     blobs(1.75, 3.27, LY + 5.22, 9, .4)
     # arched zellige niche in a false wall on the party wall, white sideboard with rounded ends, two floating shelves
     # (it sits at the living-room end of the double-height kitchen, next to the TV wall, as the renders show)
@@ -112,20 +112,24 @@ def build():
     # living (renders, on the plan's sofa footprint): a false wall on the party wall with three carved shelf slots, a curved
     # two-piece boucle sofa, the brown armchair where the plan draws the chaise, a big round two-tier table, oval jute rug
     sh = R(5.0, 8.2, 0, LH)
-    for x0, x1, y in ((5.75, 8.0, 1.95), (5.55, 8.05, 1.55), (5.9, 7.85, 1.15)):
-        sh.holes.append(Shape().move_to(x0, LY + y).line_to(x1, LY + y).quad_to((x0 + x1) / 2, LY + y + .38, x0, LY + y))
+    for x0, x1, y in ((5.6, 8.0, 2.2), (5.5, 8.05, 1.9), (5.5, 8.05, 1.6), (5.55, 8.0, 1.3), (5.65, 7.95, 1.0)):   # five long lens slots (renders p14, p16)
+        sh.holes.append(Shape().move_to(x0, LY + y).line_to(x1, LY + y).quad_to((x0 + x1) / 2, LY + y + .3, x0, LY + y))
     vshape(sh, 'x', .1, .15, 'wall', s=True)
     cx, cz = 6.95, 5.55; a0, a1 = PI - .235, PI + .235
     for b0, b1 in ((a0, PI - .006), (PI + .006, a1)):
-        sector(cx, cz, 4.4, 5.28, b0, b1, .06, .4, 'boucle'); sector(cx, cz, 5.0, 5.3, b0, b1, .4, .78, 'boucle')
+        sector(cx, cz, 4.4, 5.28, b0, b1, .06, .4, 'boucle'); sector(cx, cz, 5.0, 5.3, b0, b1, .4, .72, 'boucle')
         sector(cx, cz, 4.45, 5.0, b0 + .004, b1 - .004, .4, .5, 'boucle', s=False)
+        arc = lambda r, y, k=16: [(cx + r * math.sin(b0 + (b1 - b0) * i / k), LY + y, cz + r * math.cos(b0 + (b1 - b0) * i / k)) for i in range(k + 1)]
+        add(g_tube(arc(5.15, .72), 32, .15, 12), 'boucle', s=False)   # soft rounded back and seat front (renders)
+        add(g_tube(arc(4.47, .43), 32, .08, 10), 'boucle', s=False)
     for a in (a0 + .07, a1 - .07, PI - .05):
         x, z = cx + 4.85 * math.sin(a), cz + 4.85 * math.cos(a); rb(x - .2, x + .2, .5, .78, z - .1, z + .08, 'linen', .08, s=False)
     cx, cz = 5.42, 1.5; f = math.atan2(-1.33, -.35)
-    cyl(cx, cz, .4, LY + .03, .4, 'brownB', n=32); sector(cx, cz, .25, .42, f - 1.45, f + 1.45, .4, .8, 'brownB')
+    cyl(cx, cz, .4, LY + .03, .4, 'brownB', n=32); sector(cx, cz, .25, .42, f - 1.45, f + 1.45, .4, .75, 'brownB')
+    add(g_tube([(cx + .335 * math.sin(f + 1.45 * (i / 8 - 1)), LY + .75, cz + .335 * math.cos(f + 1.45 * (i / 8 - 1))) for i in range(17)], 32, .085, 10), 'brownB', s=False)   # rounded barrel back
     add(g_cyl(1.0, 1.0, .012, 48).scale(1.6, 1, 1).move(6.95, .006, 1.5), 'jute', s=False)
-    cyl(6.75, 1.85, .3, LY + .02, .17, 'dkWood', n=40); cyl(6.75, 1.85, .4, LY + .02, .05, 'oak', s=False, n=40); cyl(6.75, 1.85, .46, LY + .19, .06, 'oak', n=48)
-    for x, z, h in ((6.6, 1.75, .12), (6.9, 1.95, .18)): cyl(x, z, .05, LY + .25, h, 'pot', s=False, n=12, rtop=.03)
+    cyl(6.75, 1.85, .5, LY + .02, .17, 'oak', n=48); cyl(6.75, 1.85, .485, LY + .19, .015, 'dkWood', s=False, n=48); cyl(6.75, 1.85, .56, LY + .205, .1, 'oak', n=48)   # big two-tier oak table (p14)
+    for x, z, h in ((6.6, 1.75, .12), (6.9, 1.95, .18)): cyl(x, z, .05, LY + .305, h, 'pot', s=False, n=12, rtop=.03)
     # TV wall (renders): a raised plaster panel on the party wall ending in a curved fin, floating white console, wavy lamps
     bx(4.85, 8.35, 0, LH, 4.5, 4.6, 'wall'); arcW(8.35, 4.25, .25, 0, PI / 2, 'wall', LY, LH, .06)
     rb(5.0, 8.3, .12, .4, 4.12, 4.5, 'white', .1); rb(4.98, 8.32, .4, .43, 4.1, 4.5, 'cream', .015, s=False)

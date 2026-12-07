@@ -6,7 +6,7 @@ from furniture import bed2, chair, cloud, curtain, lampT, monitor, plant, shower
 
 def build():
     level('F3', 3); LY, LH = S.LY, S.LH
-    cove_m = mat('cove', color='#f7f4ef', double=True); basin = mat('basin', color='#e4e1dc', roughness=.3)
+    basin = mat('basin', color='#e4e1dc', roughness=.3)
     def fill(pts, y0, y1, m='wall', s=True): return add(flat_ext(pts, LY + y0, LY + y1), m, s=s)
     def slide(x0, x1, z, h=2.1):
         """a white-framed glass sliding leaf with a 3 x 5 grid"""
@@ -18,7 +18,7 @@ def build():
     def cove(cx, cz, Rr, a0, a1, f=.45):
         """a cove fillet where a round wall meets the ceiling"""
         pts = [(Rr - f + f * math.cos(i / 8 * PI / 2), LH - f + f * math.sin(i / 8 * PI / 2)) for i in range(9)]
-        add(g_lathe(pts, max(8, math.ceil(abs(a1 - a0) * Rr / .12)), a0, a1 - a0).move(cx, LY, cz), cove_m, s=False)
+        add(g_lathe(pts, max(8, math.ceil(abs(a1 - a0) * Rr / .12)), a0, a1 - a0).move(cx, LY, cz), 'wallD', s=False)
     def archZ(x, z0, z1, a0, a1, top, t=.1, m='wall'): vshape(holes(R(z0, z1, 0, LH), [A(a0, a1, 0, top)]), 'z', x + t / 2, t, m, s=True)
 
     # S3 arrives from the 2nd floor: winders round (4.45, 2.6), r 1.0-1.9, landing at z 2.6
@@ -96,9 +96,9 @@ def build():
     for x in (4.58, 5.56): bx(x - .025, x + .025, 0, .72, 1.13, 1.19, 'white'); bx(x - .03, x + .03, 0, .03, .9, 1.42, 'white')
     chair(5.07, .55, '+z', 'sage'); monitor(5.07, 1.32, '-z'); bx(4.78, 5.36, .95, 1.29, 1.33, 1.345, 'chrome', s=False)
     # bedroom 04: arched headboard niche, rounded boucle bed, cloud pendant
-    vshape(A(6.33, 7.93, 0, 2.5), 'x', 4.53, .02, 'blush'); skin(6.36, 7.9, 4.49, 4.53, 1.05, 'vg')
+    vshape(A(6.33, 7.93, 0, 2.5), 'x', 4.53, .02, 'pinkW'); skin(6.36, 7.9, 4.49, 4.53, 1.05, 'vg')
     vshape(holes(A(6.3, 8.0, 0, 2.57), [A(6.33, 7.93, 0, 2.5)]), 'x', 4.51, .04, 'pinkW')
-    bed2(6.35, 7.91, 2.5, 4.5, '+z', 'boucle', 'blush', 1.0)
+    bed2(6.35, 7.91, 2.5, 4.5, '+z', 'boucle', 'greige', 1.0)
     cloud(7.13, 3.45, LY + 2.25)
     vshape(holes(A(2.7, 4.3, .02, 2.42), [A(2.74, 4.26, .04, 2.38)]), 'z', 6.32, .02, 'white'); skin(6.3, 6.31, 2.74, 4.26, 1.0, 'vg', .05)
     for y in (1.2, 1.5): bx(6.3, 6.45, y, y + .025, 2.78, 4.22, 'white', s=False)
@@ -130,7 +130,7 @@ def build():
     fill([[11.18, .1], [12.44, .1], [12.44, .27], [12.43, .348], [12.4, .42], [12.352, .482], [12.29, .53], [12.218, .56], [12.14, .57], [11.18, .57]], .82, .86, 'cream')
     for x in (11.6, 12.0): bx(x - .003, x + .003, .12, .78, .55, .554, 'grey', s=False)
     bx(11.55, 12.1, .845, .868, .2, .46, basin, s=False); seg(11.82, .13, 11.82, .26, LY + 1.02, .022, 'chrome', .022, s=False)
-    bx(11.5, 12.1, 1.05, 2.05, .13, .15, 'mirror', s=False); bx(11.2, 12.42, LH - .22, LH, .58, .62, 'wall', s=False); bx(11.2, 12.42, LH - .012, LH - .005, .13, .58, 'led', s=False)
+    bx(11.47, 12.13, .95, LH - .22, .13, .15, 'mirror', s=False); bx(11.2, 12.42, LH - .22, LH, .58, .62, 'wall', s=False); bx(11.2, 12.42, LH - .012, LH - .005, .13, .58, 'led', s=False)
     for x0, x1 in ((11.22, 11.47), (12.13, 12.38)):
         vshape(holes(R(x0, x1, 1.0, 2.3), [A(x0 + .02, x1 - .02, 1.0, 2.28)]), 'x', .12, .2, 'white'); bx(x0, x1, 1.0, 2.28, .12, .13, 'pinkW', s=False)
         for y in (1.0, 1.4, 1.8): bx(x0 + .02, x1 - .02, y, y + .02, .13, .32, 'white', s=False)

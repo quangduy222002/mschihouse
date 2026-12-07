@@ -29,7 +29,8 @@ def build():
           .9, 2.8 + 2.6 / 17, 2.6 / 17, 15, 'r', {'solid': True, 'foot': .3, 'arrive': 5.4, 'treads': ['oak', 'white']})
     # one plaster wall between the flights up to the 2nd floor, where the S3 flight's balustrade carries on (render
     # p27); an inner balustrade would have to wrap the landing's 4.5 cm inner radius and twists into a loose sheet
-    bx(4.75, 6.2, 0, 5.4 - LY, 3.53, 3.62, 'wall'); bx(4.45, 4.75, .8, 5.4 - LY, 3.53, 3.62, 'wall')   # over the kitchen void it starts under the landing
+    vshape(Shape().move_to(4.75, LY).line_to(6.62, LY).bezier_to(6.25, LY + .1, 6.2, LY + .6, 6.2, LY + 1.5).line_to(6.2, 5.4).line_to(4.75, 5.4), 'x', 3.53, .09, 'wall', s=True)   # its foot flares onto the platform (p27)
+    bx(4.45, 4.75, .8, 5.4 - LY, 3.53, 3.62, 'wall')   # over the kitchen void it starts under the landing
     # low plaster wall closing the slab edge under the flights
     seg(4.75, 3.53, 4.75, 4.6, LY, .82, 'wall', .1); seg(4.75, 2.52, 4.75, 3.53, LY, 1.28, 'wall', .1)
     # platform at the foot of the stair (plan: the step's edge runs on from the flights' divider and sweeps into the wall)

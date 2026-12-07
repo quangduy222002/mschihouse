@@ -404,7 +404,7 @@
  },
  "mirror": {
   "type": "MeshStandardMaterial",
-  "color": "#d4dcdf",
+  "color": "#e9eef0",
   "roughness": 0.1,
   "metalness": 0.55,
   "map": null,
@@ -644,7 +644,7 @@
  },
  "gate": {
   "type": "MeshStandardMaterial",
-  "color": "#c6ad8f",
+  "color": "#a39584",
   "roughness": 0.7,
   "metalness": 0,
   "map": null,
@@ -1326,7 +1326,7 @@
  },
  "jute": {
   "type": "MeshStandardMaterial",
-  "color": "#d8c9b2",
+  "color": "#e2d8c8",
   "roughness": 1,
   "metalness": 0,
   "map": {
