@@ -109,8 +109,8 @@ def build():
     rb(13.52, 13.98, .62, .82, cz - .6, cz + .6, 'boucle', .05)
     for z in (cz - .38, cz + .3): rb(13.72, 13.92, .82, 1.08, z - .19, z + .19, 'linen', .06, s=False)
     curtain(13.42, 3.95, 4.55, .05, LH - .37)
-    # ceiling bulkhead along the window wall and the curved wall (plan: thin line x 13.5, then r 0.95 about (12.56, 2.37))
-    prism([[13.5, 4.6], [13.5, 2.37]] + arc(12.56, 2.37, .95, 90 * DEG, 168 * DEG, 12)[1:] + arc(12.5, 2.37, 1.39, 168 * DEG, 88 * DEG, 12) + [[14.0, 4.6]], LH - .3, LH, 'wall', s=False)
+    # ceiling bulkhead along the curved wall (plan: thin line x 13.5, then r 0.95 about (12.56, 2.37))
+    prism([[13.5, 2.37]] + arc(12.56, 2.37, .95, 90 * DEG, 168 * DEG, 12)[1:] + arc(12.5, 2.37, 1.39, 168 * DEG, 88 * DEG, 12) + [[13.95, 2.37]], LH - .3, LH, 'wall', s=False)   # stops short of the round window's reveal (p31)
 
     # ---- WC PN01: entered from the bedroom, door hinged by the spiral wall, opening into the WC (plan)
     w(10.47, 1.53, 12.8, 1.53, [(.05, .78, -1, 'dkWood')])

@@ -89,6 +89,7 @@ def build():
     skin(.1, 2.35, 4.55, 4.6, LH, 'g1'); skin(.1, 2.35, .1, .15, LH, 'g1')
     skin(2.32, 2.35, 1.48, 4.55, LH, 'g1')
     skin(.1, .12, .15, 4.55, .85, 'dark')
+    skin(.1, .12, .15, 1.85, LH - .85, 'g1', .85); skin(.1, .12, 3.35, 4.55, LH - .85, 'g1', .85); skin(.1, .12, 1.85, 3.35, LH - 2.1, 'g1', 2.1)   # charcoal to the ceiling (p43)
     bed2(.1, 2.33, 2.93, 4.55, '-x', 'g2', 'g3', .85)
     rb(1.04, 1.54, .72, .8, .12, 1.68, 'g3', .015); bx(1.06, 1.52, .69, .72, .14, 1.66, 'white'); bx(1.06, 1.52, 0, .69, .14, .18, 'white')
     rb(1.08, 1.5, 0, .69, 1.2, 1.64, 'g2', .015); rb(.12, 1.04, .7, .74, 1.16, 1.68, 'white', .01); bx(.12, .15, 0, .7, 1.16, 1.68, 'white')
@@ -99,7 +100,8 @@ def build():
     bx(1.9, 2.3, 0, 2.3, .15, .17, 'g2', s=False)
     for y in (.4, .85, 1.3, 1.75, 2.2): bx(1.9, 2.3, y, y + .03, .15, .45, 'g2', s=False)
     bx(.95, 1.65, 1.15, 2.05, 4.51, 4.55, 'black'); bx(1.0, 1.6, 1.2, 2.0, 4.5, 4.51, disp, s=False)
-    bx(.12, .2, 2.25, 2.55, 1.7, 2.92, 'g3', s=False)   # roman blind over the back window
+    bx(.12, .2, 2.1, 2.42, 1.8, 3.4, 'dark', s=False)   # dark fabric roman blind over the back window, venetian slats behind it (p43)
+    for k in range(24): bx(-.05, -.035, .9 + k * .05, .91 + k * .05, 1.87, 3.33, 'white', s=False)
 
     # ---------- WC 03: white grid tiles, curved shower wall, black vanity ----------
     skin(2.44, 2.47, 1.58, 4.57, 2.4, vst); skin(2.44, 3.45, 4.54, 4.57, 2.4, vst); skin(4.52, 4.55, 1.58, 2.5, 2.3, vst)
@@ -167,7 +169,7 @@ def build():
 
     # ---------- WC 02: long white vanity with a mother-of-pearl front, LED mirror, octagon-dot floor; shower in the
     # curved front bay with the mixer on the side wall ----------
-    skin(10.42, 12.72, .1, .14, 2.3, 'grid')
+    skin(10.42, 12.72, .1, .14, 2.3, 'white')   # plain white behind the vanity (p53-54)
     rb(10.42, 12.72, .78, .86, .12, .47, 'white', .02); skin(10.45, 12.7, .45, .47, .2, 'mop', .58); bx(10.45, 12.7, .25, .28, .14, .45, 'white', s=False)
     rb(11.66, 12.14, .86, .96, .16, .5, 'white', .06); cyl(11.9, .17, .012, LY + .86, .22, 'chrome', s=False, n=8)
     bx(10.8, 12.34, 1.05, 2.3, .12, .14, 'mirror', s=False); bx(10.8, 12.34, 2.3, 2.33, .12, .2, 'led', s=False)

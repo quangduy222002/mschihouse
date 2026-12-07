@@ -1255,7 +1255,7 @@
  },
  "brownB": {
   "type": "MeshStandardMaterial",
-  "color": "#76665a",
+  "color": "#8e867e",
   "roughness": 1,
   "metalness": 0,
   "map": {
@@ -1345,7 +1345,7 @@
  },
  "dkWood": {
   "type": "MeshStandardMaterial",
-  "color": "#8a6a50",
+  "color": "#5e4434",
   "roughness": 0.55,
   "metalness": 0,
   "map": null,

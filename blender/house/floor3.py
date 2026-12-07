@@ -52,7 +52,7 @@ def build():
     w(10.35, 1.53, 11.5, 1.53); w(11.5, 1.53, 11.5, 2.6); vshape(holes(R(11.45, 12.45, 0, LH), [A(11.6, 12.35, 0, 2.3)]), 'x', 2.55, .1, 'wall', s=True); w(12.45, 2.6, 13.82, 2.6)
     vshape(holes(A(1.78, 2.52, 0, 2.26), [P(1.98, 2.32, .55, 2.0)]), 'z', 11.67, .04, 'white', s=True); vshape(P(1.98, 2.32, .55, 2.0), 'z', 11.652, .01, 'frost')
     seg(11.6, 1.84, 11.74, 1.84, LY + 1.02, .02, 'black', .02, s=False); arcW(12.46, 2.6, 1.36, PI / 2, PI)
-    w(12.5, .1, 12.5, 1.25, [(.41, 1.05, -1, 'bronze')]); w(12.5, 1.25, 12.5, 1.32)
+    w(12.5, .1, 12.5, 1.25, [(.41, 1.05, -1, 'frost')]); w(12.5, 1.25, 12.5, 1.32)
     # stair to the 4th floor: up the right-hand flight, a half turn at the back, down along the back wall, a second half
     # turn above the laundry and up again to the 4th-floor hall (16 oak steps + the floor = 17 risers)
     stair([{'a': [1.77, 2.59], 'b': [1.77, 3.53], 'n': 2}, {'c': [1.255, 3.53], 'r': .515, 'a0': PI / 2, 'a1': -PI / 2, 'n': 2},
@@ -113,8 +113,10 @@ def build():
     # closet (plan + renders 70-72): blush shaker wardrobes, a wall fin, the sage settee by the arched glazed wall
     wardrobeShaker(10.15, 12.45, 3.93, 4.55, 2.45, 'pinkW', '-z')
     vshape(P(9.35, 9.95, .15, 2.2), 'x', 4.58, .015, 'mirror'); vshape(holes(P(9.31, 9.99, .11, 2.24), [P(9.35, 9.95, .15, 2.2)]), 'x', 4.575, .025, 'pinkW')
-    rb(9.75, 10.8, 0, .42, 1.6, 2.1, 'sage', .08); rb(9.75, 10.8, .42, .78, 1.58, 1.72, 'sage', .06)
-    for x, c in ((9.95, 'pinkW'), (10.55, 'blush')): rb(x - .14, x + .14, .42, .66, 1.72, 1.86, c, .07, s=False)
+    # settee: a sage seat cushion floating on a recessed plinth, one cushion and a round bolster (p71-72)
+    rb(9.85, 10.7, 0, .28, 1.7, 2.05, 'sage', .02); rb(9.75, 10.8, .28, .45, 1.6, 2.1, 'sage', .08)
+    rb(10.41, 10.69, .45, .73, 1.72, 1.86, 'blush', .07, s=False)
+    add(g_tube([(9.86, LY + .54, 1.85), (10.24, LY + .54, 1.85)], 2, .09, 12), 'pinkW', s=False)
     vshape(holes(R(10.85, 11.5, 0, LH), [A(10.95, 11.4, 0, 2.3)]), 'x', 2.5, .1, 'wall', s=True); bx(10.85, 11.5, 0, LH, 1.58, 1.6, 'blush', s=False)
     for x in (10.85, 11.42): bx(x, x + .08, 0, LH, 1.58, 2.5, 'wall')
     rb(10.95, 11.4, 0, .8, 1.62, 2.12, 'blush', .02)

@@ -136,20 +136,24 @@ def build():
     bx(10.4, 10.5, .03, 2.12, 3.73, 3.77, 'bronze', s=False)
     curtain(10.36, 1.62, 2.12, .05, LH - .1)
     # bed (plan: x 7.35-9.15, head on the curved wall), round drum nightstands, one pendant
-    bed2(7.37, 9.13, 1.06, 3.21, '-z', 'boucle', 'linen', .55)   # low, against the plain curved wall (p84-85)
-    for x in (7.05, 9.45):
+    bed2(7.37, 9.13, 1.06, 3.21, '-z', 'boucle', 'linen', 1.05)   # low cloud bed with a tall soft headboard (p84-85)
+    for x in (9.45,):   # one drum nightstand, by the terrace glass, under the pendant (p84)
         cyl(x, 1.53, .2, LY, .5, 'white', n=28); bx(x - .2, x + .2, .25, .26, 1.32, 1.74, 'grey', s=False)
-        if x < 8: cyl(x + .05, 1.6, .006, LY + .95, LH - .95, 'black', s=False, n=4); cyl(x + .05, 1.6, .13, LY + .93, .02, 'white', s=False, n=20)   # one pendant (p84)
+        if True: cyl(x + .05, 1.6, .006, LY + .95, LH - .95, 'black', s=False, n=4); cyl(x + .05, 1.6, .13, LY + .93, .02, 'white', s=False, n=20)   # one pendant (p84)
     # round ceiling coffer over the bed
     sh = poly([[6.3, 4.55], [10.4, 4.55], [10.4, 1.55], [10.2, 1.55]] + f4_arc(5.396, 10.15, 6.42) + [[6.3, 1.55]])
     sh.holes = [[(x, -z) for x, z in circP(8.35, 2.95, 1.25, 48)]]
     add(flat_ext(sh, LY + LH - .16, LY + LH - .13), 'ceil', s=False)
     sector(8.35, 2.95, 1.25, 1.27, 0, PI * 2, LH - .16, LH, 'ceil', s=False)
-    # wardrobe along the party wall (plan: x 6.31-10.38, z 4.0-4.55), oak to the ceiling with a white arched door
-    rb(6.33, 10.38, 0, LH, 4.0, 4.55, 'oak', .015)
-    vshape(A(7.9, 8.8, .02, 2.3), 'x', 3.975, .03, 'cream'); bx(8.348, 8.352, .02, 2.0, 3.97, 3.975, 'grey', s=False)
-    cyl(8.35, 3.96, .07, LY + 1.0, .02, 'white', s=False, n=20)
-    for x in (7.05, 7.7, 9.0, 9.65): cyl(x, 3.98, .022, LY + .1, 2.2, 'oak', s=False, n=10)
+    # wardrobe along the party wall (plan: x 6.31-10.38, z 4.0-4.55): two oak banks to the ceiling with bullnose ends, and
+    # between them a flat white plaster bay holding the arched white double door with a half-moon knob (p86)
+    for xa, xb, xe, s0, s1 in ((6.33, 7.75, 7.65, 6.33, 7.65), (8.95, 10.38, 9.05, 9.05, 10.38)):
+        rb(xa, xb, 0, LH, 4.1, 4.55, 'oak', .015); bx(s0, s1, 0, LH, 4.0, 4.1, 'oak')
+        cyl(xe, 4.1, .1, LY, LH, 'oak', n=16)
+        cyl((xa + xb) / 2 - .05, 3.98, .022, LY + .1, 2.2, 'oak', s=False, n=10)
+    rb(7.75, 8.95, 0, LH, 4.05, 4.55, 'white', .01)
+    vshape(A(7.9, 8.8, .02, 2.3), 'x', 4.05, .02, 'white'); bx(8.348, 8.352, .02, 2.25, 4.025, 4.03, 'grey', s=False)
+    vshape(Shape([(8.35 + .09 * math.cos(PI / 2 + PI * i / 12), LY + 1.0 + .09 * math.sin(PI / 2 + PI * i / 12)) for i in range(13)]), 'x', 4.03, .025, 'white', s=False)
 
     # ---------- terrace ----------
     # tiled parapets (plan: inner faces z .13 and 4.5); a curved planter tail at the front (plan)
@@ -162,7 +166,7 @@ def build():
     # a low S-curved bench in terracotta tile with a wide greige cap, from the bedroom door across the terrace; behind it a
     # gravel garden against the parapets with small trees, ferns, rocks and white globes (p89-90)
     bench = f4_path([[10.75, 1.2], [11.55, .98], [12.35, 1.2], [12.85, 1.75], [12.95, 2.45]], 32)
-    f4_band(bench, .32, 0, .42, 'terraW'); f4_band(bench, .42, .42, .05, 'greige', 0)
+    f4_band(bench, .32, 0, .42, 'terraW'); f4_band(bench, .42, .42, .05, mat('capW', color='#c2b6a9', roughness=.9), 0)   # warm grey cap (p89)
     gr = mat('gravel', color='#dcd8d1', roughness=1)
     add(flat_patch([list(p) for p in bench] + [[13.3, 2.3], [13.97, 2.36]] + [list(p) for p in tail[1:]] + [[10.75, .13]], LY + .03), gr, s=False)
     for x, z, h in ((11.25, .55, 1.5), (12.45, .6, 1.8)): tree(x, z, LY + .03, h)

@@ -16,7 +16,7 @@ def build():
     facadeWall(o, [
         {'p': hRect(.85, 2.05, .95, 3.2), 'glass': True}, {'p': hRect(2.1, 4.48, .05, 3.2), 'glass': True},
         {'p': hArch(.35, 1.55, 3.4, 5.2), 'glass': True}, {'p': hArch(1.75, 2.95, 3.4, 5.2), 'glass': True}, {'p': hArch(3.15, 4.35, 3.4, 5.2), 'glass': True},
-        {'p': hRect(1.7, 2.92, 6.25, 8.0), 'glass': True},   # F2 bedroom 03: 1.2 m sliding window, sill .85, head under the roman blind
+        {'p': hRect(1.85, 3.35, 6.25, 7.5), 'glass': True},   # F2 bedroom 03: wide two-pane window on the dark band, under the roman blind (p43)
         {'p': hRect(.35, 1.2, 9.3, 10.6), 'glass': True}, {'p': hArch(2.5, 4.2, 9.1, 11.05), 'glass': True},
         {'p': hRect(.35, 1.2, 12.4, 13.9), 'glass': True}, {'p': hArch(2.6, 4.2, 12.4, 14.45), 'glass': True}
     ], 0, .2, 'plaster', 'frameW')
@@ -58,7 +58,7 @@ def build():
     for i in range(5): leaf(.32 + i * .25, .5, .52 if i % 2 else -.52, 14.365, 'mesh')
     leaf(3.72, 1.48, PI / 2, 14.12, gateH)
     box(14.07, 14.17, -.15, 2.62, 2.92, 2.98, frameG); box(14.07, 14.17, -.15, 2.62, .2, .26, frameG); box(14.07, 14.17, -.15, 2.62, 4.42, 4.48, frameG)
-    box(14.0, 14.25, 2.45, 2.8, .1, 4.6, 'plaster'); box(14.0, 14.7, 2.8, 2.88, .1, 4.6, 'plaster')   # plaster fascia and canopy over the gate
+    box(14.0, 14.25, 2.45, 2.8, .1, 4.6, 'greige'); box(14.0, 14.7, 2.8, 2.88, .1, 4.6, 'greige')   # greige fascia and thin canopy over the gate (p4)
     for z in (1.2, 3.4):
         cyl(14.45, z, .05, 2.77, .02, 'lamp', s=False, n=16)
         LIGHTS.append({'group': 'shell', 'p': (14.45, 2.76, z), 'kind': 'down', 'power': 10, 'color': '#fff1dc'})
