@@ -152,7 +152,7 @@ def build():
         cyl(xe, 4.1, .1, LY, LH, 'oak', n=16)
         cyl((xa + xb) / 2 - .05, 3.98, .022, LY + .1, 2.2, 'oak', s=False, n=10)
     rb(7.75, 8.95, 0, LH, 4.05, 4.55, 'white', .01)
-    vshape(A(7.9, 8.8, .02, 2.3), 'x', 4.05, .02, 'white'); bx(8.348, 8.352, .02, 2.25, 4.025, 4.03, 'grey', s=False)
+    vshape(A(7.9, 8.8, .02, 2.3), 'x', 4.05, .02, 'white'); vshape(holes(A(7.885, 8.815, .02, 2.315), [A(7.9, 8.8, .02, 2.3)]), 'x', 4.055, .03, 'grey', s=False); bx(8.348, 8.352, .02, 2.25, 4.025, 4.03, 'grey', s=False)
     vshape(Shape([(8.35 + .09 * math.cos(PI / 2 + PI * i / 12), LY + 1.0 + .09 * math.sin(PI / 2 + PI * i / 12)) for i in range(13)]), 'x', 4.03, .025, 'white', s=False)
 
     # ---------- terrace ----------

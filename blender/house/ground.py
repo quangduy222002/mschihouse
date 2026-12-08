@@ -76,16 +76,17 @@ def build():
     bx(1.3, 3.65, 1.95, 1.956, .47, .475, 'grey', s=False)
     for y in (1.55, 1.95, 2.33): bx(.85, 1.3, y, y + .02, .12, .45, 'cream', s=False)
     for x, y in ((.95, 1.57), (1.07, 1.57), (1.19, 1.57), (.95, 1.97), (1.07, 1.97), (1.19, 1.97)): cyl(x, .25, .035, LY + y, .1, 'potT', s=False, n=10)
-    # duct against the party wall behind the tall bank (plan), then the tall bank facing the kitchen: oak larder, white
-    # French-door fridge with a black frame under an oak cabinet, oak end panels; the living-room wall ends round
+    # duct against the party wall behind the tall bank (plan), then the tall bank facing the living room (renders p16-17):
+    # slim oak larder on the kitchen side, white French-door fridge with a black frame under an oak cabinet; the living-room
+    # shelf wall stops at the bank's depth and ends round beside the fridge
     bx(3.7, 3.78, 0, 2.8, .1, .42, 'wall'); bx(3.7, 4.7, 0, 2.8, .34, .42, 'wall')
-    wardrobe(3.73, 4.68, .42, 1.05, 2.6, 'oak', '-x', 1.0, .5)
-    rb(3.76, 4.36, 0, 1.8, 1.06, 1.99, 'white', .02); bx(3.735, 3.76, .02, 1.79, 1.05, 2.0, 'black', s=False)
-    bx(3.73, 3.74, .05, 1.76, 1.08, 1.515, 'white', s=False); bx(3.73, 3.74, .05, 1.76, 1.535, 1.97, 'white', s=False)
-    for z in (1.495, 1.555): bx(3.715, 3.73, .85, 1.35, z - .006, z + .006, 'black', s=False)
-    rb(3.73, 4.68, 1.82, 2.6, 1.05, 2.06, 'oak', .015); bx(3.725, 3.73, 1.85, 2.57, 1.553, 1.559, 'grey', s=False)
-    bx(4.36, 4.68, 0, 1.82, 1.05, 2.06, 'oak'); bx(3.73, 4.36, 0, 1.82, 2.0, 2.06, 'oak')
-    w(4.75, .1, 4.75, 2.0); cyl(4.75, 2.0, .06, LY, LH, 'wall', n=20)
+    wardrobe(3.73, 4.1, .42, 1.12, 2.6, 'oak', '+z', 1.0, .5)
+    rb(4.12, 4.7, 0, 1.8, .44, 1.0, 'white', .02); bx(4.1, 4.72, .02, 1.8, .99, 1.0, 'black', s=False)
+    for xa, xb in ((4.12, 4.405), (4.415, 4.7)):
+        bx(xa, xb, .76, 1.78, 1.0, 1.012, 'white', s=False); bx(xa, xb, .04, .73, 1.0, 1.012, 'white', s=False)
+    for x in (4.395, 4.425): bx(x - .006, x + .006, .85, 1.35, 1.012, 1.026, 'black', s=False)
+    rb(4.1, 4.72, 1.82, 2.6, .42, 1.06, 'oak', .015); bx(4.1, 4.72, 0, .02, .42, 1.0, 'black', s=False)
+    w(4.75, .1, 4.75, 1.1); cyl(4.75, 1.1, .06, LY, LH, 'wall', n=20)
     # island on the plan's band (z 2.87-3.68): a long oak top with rounded ends over a planted terrazzo drum at the window end,
     # sage drawers and a terrazzo drum at the living end; three chairs a side (plan); glass bubble pendants
     g_ext(g_capsule(.2, 3.56, 2.87, 3.68), .74, .79, 'oak')
